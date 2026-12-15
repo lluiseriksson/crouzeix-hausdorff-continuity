@@ -1,0 +1,7 @@
+name = "crouzeix_continuity"
+version = "0.1.0"
+defaultTargets = ["CrouzeixContinuity"]
+
+[[lean_lib]]
+name = "CrouzeixContinuity"
+moreLeanArgs = ["-DwarningAsError=true"]

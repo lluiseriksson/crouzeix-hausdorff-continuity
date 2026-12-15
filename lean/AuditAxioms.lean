@@ -1,0 +1,15 @@
+import CrouzeixContinuity
+
+#print axioms CrouzeixContinuity.orth_matrix_identity
+#print axioms CrouzeixContinuity.similarity_core_identity
+#print axioms CrouzeixContinuity.contraction_norm_bound
+#print axioms CrouzeixContinuity.diagonal_similarity_bounds
+#print axioms CrouzeixContinuity.schur_frobenius_identity
+#print axioms CrouzeixContinuity.phragmen_lindelof_offdiag_identity
+#print axioms CrouzeixContinuity.mittag_leffler_factorization
+#print axioms CrouzeixContinuity.mittag_leffler_positivity
+#print axioms CrouzeixContinuity.mittag_leffler_tail_neg
+#print axioms CrouzeixContinuity.lens_disk_expansion
+#print axioms CrouzeixContinuity.case1_u_ge_2_bound
+#print axioms CrouzeixContinuity.certified_jump_gap_gt_one_eighth
+#print axioms CrouzeixContinuity.certified_pi_sq_lt_twelve

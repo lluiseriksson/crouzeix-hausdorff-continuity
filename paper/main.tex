@@ -1,0 +1,667 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={Hausdorff Continuity and Discontinuity of Crouzeix's Constant on Convex Domains},
+  pdfauthor={Lluis Eriksson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\sech}{sech}
+
+\title{Hausdorff Continuity and Discontinuity of Crouzeix's Constant\\on Convex Domains}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We resolve the Hausdorff continuity problem for Crouzeix's $d\times d$ constants $C(\Omega,d)$ and $C_{cb}(\Omega,d)$ posed by Crouzeix (2016, Section~11, Open Problem~12) and the AIM Workshop on Crouzeix's Conjecture (2017, Problem~7.1), together with the line-segment degeneration problem (AIM 2017, Problem~2.2).
+First, we prove that for every integer $d \ge 2$ and every bounded convex open domain $\Omega \subset \C$ with $C^1$ boundary, both $\Omega' \mapsto C(\Omega',d)$ and $\Omega' \mapsto C_{cb}(\Omega',d)$ are continuous at $\Omega$ in the Hausdorff metric; in particular, $\lim_{\Omega'\to\D} C(\Omega',d) = \lim_{\Omega'\to\D} C_{cb}(\Omega',d) = 2$ unconditionally for every $d \ge 2$. The same boundary-collapse mechanism proves that both $C(\Omega,d)$ and $C_{cb}(\Omega,d)$ are attained by a $d\times d$ matrix with spectrum in $\Omega$ and numerical range in $\overline{\Omega}$ whenever $\Omega$ is a bounded convex open $C^1$ domain (resolving Crouzeix 2016, Open Problem~11 for all $C^1$ domains).
+Second, we prove that Hausdorff continuity fails at cornered convex domains for $d=2$: for the circular lenses $L_\alpha = D(i\cot\alpha,\csc\alpha) \cap D(-i\cot\alpha,\csc\alpha)$, we establish the all-dimension limit $\lim_{\alpha\to 0^+} C(L_\alpha,d) = C(S_0,d)$ and $\lim_{\alpha\to 0^+} C_{cb}(L_\alpha,d) = C_{cb}(S_0,d)$ for the horizontal strip $S_0 = \{|\operatorname{Im} z| < 1\}$, give a self-contained proof that $C(S_0,2) = C_{cb}(S_0,2) = \max_{t>0} \frac{\tanh(\pi t/4)}{t}(1+\sqrt{1+t^2}) \in [1.587659298101, 1.587659298118]$, and construct explicit truncated lenses $L_{\alpha,\varepsilon} \to L_\alpha$ (and $C^1$ inner smoothings $\Omega_{\alpha,\varepsilon}^{\mathrm{sm}} \to L_\alpha$) with $\liminf_{\varepsilon\to 0^+} C(\Omega_{\alpha,\varepsilon}^{\mathrm{sm}},2) \ge \Phi(\alpha) \to H_* := \frac{\pi}{2\tanh(\pi/2)} \in [1.712688574959, 1.712688574960]$. Hence for all sufficiently small $\alpha > 0$, $\Omega \mapsto C(\Omega,2) = C_{cb}(\Omega,2)$ is discontinuous at $L_\alpha$, even along $C^1$ convex approximants, with asymptotic jump exceeding $H_* - C(S_0,2) > 1/8$.
+Third, for any non-degenerate line segment $I \subset \C$, $C(I,d)=1$, whereas $\liminf_{\Omega_n\to I} C(\Omega_n,2) \ge 3/2$ for all bounded convex open $\Omega_n \to I$, and thin lenses versus thin rectangles or $C^1$ stadia produce distinct limits separated by more than $1/8$.
+All algebraic identities are formally verified in Lean~4.36.0 and all numerical enclosures are certified over exact $\Q$.
+\end{abstract}
+
+\section{Introduction}
+
+For a matrix $A \in \C^{d\times d}$, its numerical range is the compact convex set
+\[
+W(A) := \bigl\{\langle A v, v \rangle : v \in \C^d,\; \|v\|_2 = 1\bigr\} \subset \C.
+\]
+Following Crouzeix~\cite{Crouzeix2004,Crouzeix2016}, for any non-empty convex open set $\Omega \subset \C$ and any integer $d \ge 1$, the $d\times d$ Crouzeix constant and completely bounded Crouzeix constant of $\Omega$ are
+\begin{align}
+C(\Omega, d) &:= \sup\Bigl\{ \|f(A)\| : A \in \C^{d\times d},\; W(A) \subset \Omega,\; f \in H^\infty(\Omega),\; \|f\|_{\infty,\Omega} \le 1 \Bigr\}, \label{eq:def-C} \\
+C_{cb}(\Omega, d) &:= \sup\Bigl\{ \|F(A)\| : m \ge 1,\; A \in \C^{d\times d},\; W(A) \subset \Omega,\; F \in H^\infty(\Omega,\C^{m\times m}),\; \|F\|_{\infty,\Omega} \le 1 \Bigr\}, \label{eq:def-Ccb}
+\end{align}
+where $\|\cdot\|$ denotes the spectral (operator $2$) norm, $\|F\|_{\infty,\Omega} := \sup_{z\in\Omega}\|F(z)\|$, and $F(A) := [f_{pq}(A)]_{p,q=1}^m \in \C^{md\times md}$ for $F = [f_{pq}]_{p,q=1}^m$. The universal constants are $C(\Omega) := \sup_{d\ge 1} C(\Omega,d)$ and $C_{cb}(\Omega) := \sup_{d\ge 1} C_{cb}(\Omega,d)$. Clearly $1 \le C(\Omega,d) \le C_{cb}(\Omega,d)$, and by a theorem of Paulsen~\cite{Paulsen1987}, $C(\Omega,2) = C_{cb}(\Omega,2)$ for every convex domain $\Omega$.
+
+In his landmark 2016 survey~\cite{Crouzeix2016} (Section~11, Open Problem~12, p.~441), and subsequently at the 2017 AIM Workshop on Crouzeix's Conjecture~\cite{AIM2017} (Problem~7.1), Michel Crouzeix asked:
+\begin{quote}
+\emph{Is $C(\Omega)$ (resp.\ $C(\Omega,d)$) a continuous function of $\Omega$ (for instance with respect to the Hausdorff distance)? (We have seen a proof of the lower semi-continuity in Lemma~3.1.) At least, is $C(\Omega)$ converging to $2$ as $\Omega$ tends to the unit disk?}
+\end{quote}
+In the same AIM problem list~\cite{AIM2017} (Problem~2.2), it was also asked:
+\begin{quote}
+\emph{As $\Omega \to$ line segment, does $C_\Omega \to 1$?}
+\end{quote}
+Crouzeix~\cite{Crouzeix2016} (Section~11, Open Problem~11, p.~441) further asked whether $C_{cb}(\Omega,d)$ is attained by some matrix $A$ with $W(A) \subseteq \overline{\Omega}$, noting that Section~5 of~\cite{Crouzeix2016} established attainment for $C(\Omega,d)$ when $\partial\Omega$ is sufficiently smooth.
+
+Recall that for the unit disk $\D$, $C(\D,d) = C_{cb}(\D,d) = 2$ for all $d \ge 2$~\cite{OkuboAndo1975,Crouzeix2004}. Recently, the global bound $C(\Omega) \le 2$ (Crouzeix's conjecture) was proved by Jin and independently by Lorist and Schwenninger~\cite{LoristSchwenninger2026}; combined with Crouzeix's lower semi-continuity lemma~\cite[Lemma~3.1]{Crouzeix2016}, this implies $\lim_{\Omega'\to\D} C(\Omega') = 2$ for the uniform constant. However, the core geometric question of whether $\Omega \mapsto C(\Omega,d)$ and $\Omega \mapsto C_{cb}(\Omega,d)$ are Hausdorff-continuous on bounded convex open domains, and precisely what boundary regularity governs continuity versus discontinuity, remained completely open.
+
+\subsection{Main results}
+
+We establish a sharp regularity dichotomy: Hausdorff continuity holds universally at every bounded convex open $C^1$ domain in every dimension $d \ge 2$, and fails at cornered convex domains for $d=2$ with an explicit jump exceeding $1/8$, even along $C^1$ convex approximants. Let $d_H(K_1, K_2)$ denote the Hausdorff distance between compact subsets of $\C$. A bounded convex open domain $\Omega \subset \C$ has $C^1$ boundary if every point $\lambda \in \partial\Omega$ admits a unique supporting line (equivalently, a unique outer unit normal $\nu(\lambda) \in \T$).
+
+\begin{theorem}[All-dimension $C^1$ Hausdorff continuity and attainment]\label{thm:c1-continuity}
+Let $d \ge 2$ be an integer and let $\Omega \subset \C$ be a bounded convex open domain with $C^1$ boundary.
+\begin{enumerate}
+\item[(a)] If $\{\Omega_n\}_{n\ge 1}$ is any sequence of bounded convex open domains satisfying $d_H(\overline{\Omega_n}, \overline{\Omega}) \to 0$, then
+\[
+\lim_{n\to\infty} C(\Omega_n, d) = C(\Omega, d) \qquad\text{and}\qquad \lim_{n\to\infty} C_{cb}(\Omega_n, d) = C_{cb}(\Omega, d).
+\]
+In particular, $\lim_{\Omega'\to\D} C(\Omega', d) = \lim_{\Omega'\to\D} C_{cb}(\Omega', d) = 2$ unconditionally for every $d \ge 2$.
+\item[(b)] Both $C(\Omega, d)$ and $C_{cb}(\Omega, d)$ are attained by a matrix $A_* \in \C^{d\times d}$ with $W(A_*) \subseteq \overline{\Omega}$ and $\sigma(A_*) \subset \Omega$; namely, there exist $f \in H^\infty(\Omega)$ with $\|f\|_{\infty,\Omega}\le 1$ and $F \in H^\infty(\Omega,\C^{d\times d})$ with $\|F\|_{\infty,\Omega}\le 1$ attaining $C(\Omega,d)$ and $C_{cb}(\Omega,d)$ on respective extremal matrices.
+\end{enumerate}
+\end{theorem}
+
+The proof of Theorem~\ref{thm:c1-continuity} rests on two general tools: an isometric Riesz invariant-subspace splitting lemma (Lemma~\ref{lem:riesz-split}) that decouples reducing boundary eigenspaces without condition-number loss, and a local $C^1$ boundary collapse lemma (Lemma~\ref{lem:c1-collapse}) proved by induction on matrix dimension via affine blow-up to an open half-plane.
+
+To show that the $C^1$ hypothesis cannot be dropped, we analyze the circular lenses
+\[
+L_\alpha := D(i\cot\alpha, \csc\alpha) \cap D(-i\cot\alpha, \csc\alpha)
+= \bigl\{x + i y \in \C : |x| < 1,\; |y| < y_\alpha(x)\bigr\}
+\]
+for $\alpha \in (0, \pi/2)$, where $y_\alpha(x) := \sqrt{\csc^2\alpha - x^2} - \cot\alpha$. Each $L_\alpha$ is a bounded convex open domain whose boundary consists of two analytic circular arcs meeting at $\pm 1$ with interior opening angle $2\alpha$. Let $S_0 := \{z \in \C : |\operatorname{Im} z| < 1\}$ be the open horizontal strip of half-width~$1$.
+
+\begin{theorem}[All-dimension thin-lens limit]\label{thm:thin-lens}
+For every integer $d \ge 2$,
+\[
+\lim_{\alpha\to 0^+} C(L_\alpha, d) = C(S_0, d) \qquad\text{and}\qquad \lim_{\alpha\to 0^+} C_{cb}(L_\alpha, d) = C_{cb}(S_0, d).
+\]
+\end{theorem}
+
+\begin{theorem}[Exact $2\times 2$ strip constant and truncated-lens lower bound]\label{thm:strip-and-trunc}
+Define $g(t) := \frac{\tanh(\pi t/4)}{t}\bigl(1 + \sqrt{1+t^2}\bigr)$ for $t > 0$ and
+\[
+\Phi(\alpha) := \frac{\pi \sin\alpha}{2\alpha \tanh\!\left(\frac{\pi}{2\alpha}\log\frac{1}{1-\sin\alpha}\right)}, \qquad \alpha \in (0, \pi/2), \qquad H_* := \frac{\pi}{2\tanh(\pi/2)}.
+\]
+\begin{enumerate}
+\item[(a)] The function $g$ is strictly unimodal on $(0,\infty)$ with a unique global maximizer $t^* \in [0.76844153447, 0.76844153448]$, and
+\[
+C(S_0, 2) = C_{cb}(S_0, 2) = g(t^*) \in [1.587659298101, 1.587659298118].
+\]
+\item[(b)] For every $\alpha \in (0,\pi/2)$ and $\varepsilon \in (0,1)$, the truncated lens $L_{\alpha,\varepsilon} := L_\alpha \cap \{\operatorname{Re} z < 1 - \varepsilon\}$ satisfies $d_H(\overline{L_{\alpha,\varepsilon}}, \overline{L_\alpha}) = \varepsilon$ and
+\[
+\liminf_{\varepsilon\to 0^+} C(L_{\alpha,\varepsilon}, 2) \ge \Phi(\alpha).
+\]
+Furthermore, there exists a family of $C^1$ bounded convex open domains $\Omega_{\alpha,\varepsilon}^{\mathrm{sm}} \subset L_{\alpha,\varepsilon}$ with $d_H(\overline{\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}}, \overline{L_\alpha}) \to 0$ as $\varepsilon \to 0^+$ that also satisfies $\liminf_{\varepsilon\to 0^+} C(\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}, 2) \ge \Phi(\alpha)$.
+\item[(c)] As $\alpha \to 0^+$, $\lim_{\alpha\to 0^+} \Phi(\alpha) = H_* \in [1.712688574959, 1.712688574960]$, and the separation satisfies
+\[
+H_* - C(S_0, 2) \in [0.125029276842, 0.125029276859] > \frac{1}{8}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+Crouzeix~\cite[p.~441]{Crouzeix2016} quoted $C(S_0, 2) = 1.5876598\ldots$ from~\cite{Crouzeix2004}; Theorem~\ref{thm:strip-and-trunc}(a) refines the seventh decimal digit to the exact certified value $1.587659298101\ldots$ and gives a completely self-contained proof covering both $C(S_0,2)$ and $C_{cb}(S_0,2)$.
+\end{remark}
+
+Combining Theorems~\ref{thm:thin-lens} and~\ref{thm:strip-and-trunc} immediately disproves Hausdorff continuity on bounded convex open domains for $d=2$.
+
+\begin{theorem}[Discontinuity of $C(\cdot,2) = C_{cb}(\cdot,2)$ at cornered domains]\label{thm:discontinuity}
+There exists $\alpha_0 \in (0,\pi/2)$ such that for every $\alpha \in (0, \alpha_0)$, the map $\Omega \mapsto C(\Omega, 2) = C_{cb}(\Omega, 2)$ is discontinuous at $L_\alpha$ in the Hausdorff metric:
+\[
+C(L_\alpha, 2) < \Phi(\alpha) \le \liminf_{\varepsilon\to 0^+} C(\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}, 2) \le \liminf_{\varepsilon\to 0^+} C(L_{\alpha,\varepsilon}, 2).
+\]
+In particular, continuity fails at $L_\alpha$ even along $C^1$ bounded convex approximants, and
+\[
+\liminf_{\alpha\to 0^+} \Bigl(\liminf_{\varepsilon\to 0^+} C(\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}, 2) - C(L_\alpha, 2)\Bigr) \ge H_* - C(S_0, 2) > \frac{1}{8}.
+\]
+\end{theorem}
+
+Finally, we resolve AIM Problem~2.2 completely.
+
+\begin{theorem}[Line-segment degeneration]\label{thm:line-segment}
+Let $I = [a, b] \subset \C$ ($a \ne b$) be a non-degenerate closed line segment.
+\begin{enumerate}
+\item[(a)] Every matrix $A \in \C^{d\times d}$ with $W(A) \subseteq I$ is normal, so $C(I, d) = C_{cb}(I, d) = C(I) = 1$ for every $d \ge 1$.
+\item[(b)] Every sequence of bounded convex open domains $\Omega_n \subset \C$ with $d_H(\overline{\Omega_n}, I) \to 0$ satisfies $\liminf_{n\to\infty} C(\Omega_n, 2) \ge 3/2$ (and $\liminf_{n\to\infty} C(\Omega_n, 2) \ge \pi/2$ if each $\Omega_n$ is centrally symmetric). Hence $C(\Omega_n, d)$ and $C(\Omega_n)$ never converge to $1$ for any $d \ge 2$.
+\item[(c)] Even for $d=2$, no shape-independent limit exists as $\Omega_n \to [-1,1]$: the thin lenses $L_{\alpha_n} \to [-1,1]$ satisfy $\lim_{n\to\infty} C(L_{\alpha_n}, 2) = C(S_0, 2) \approx 1.587659$, whereas the thin rectangles $R_\varepsilon := (-1,1) \times (-\varepsilon,\varepsilon)$ ($\varepsilon \in (0,1)$) and thin $C^1$ stadia $\mathrm{St}_\varepsilon := [-1,1] + D(0,\varepsilon)$ ($\varepsilon > 0$) satisfy
+\[
+C(R_\varepsilon, 2) \ge H_* > C(S_0, 2) + \frac{1}{8} \qquad\text{and}\qquad C(\mathrm{St}_\varepsilon, 2) \ge H_* > C(S_0, 2) + \frac{1}{8}
+\]
+for every $\varepsilon \in (0,1)$ (resp.\ every $\varepsilon > 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Higher dimensions and the uniform constant]\label{rem:higher-d}
+Our Theorems~\ref{thm:thin-lens} and~\ref{thm:strip-and-trunc}(b) show that for any $d \ge 2$, $\lim_{\alpha\to 0^+} C(L_\alpha, d) = C(S_0, d)$ while $\liminf_{\varepsilon\to 0^+} C(L_{\alpha,\varepsilon}, d) \ge \Phi(\alpha) \to H_* \approx 1.712689$. Crouzeix~\cite[p.~441]{Crouzeix2016} reported the numerical estimate $C(S_0, 4) \approx 1.6723401 < H_*$, which strongly suggests that the corner discontinuity persists for $d = 3$ and $d = 4$. On the other hand, Putinar and Tsikalas~\cite{PutinarTsikalas2026} recently proved $C_{cb}(S_0) = 2$, so whether $C(\Omega) = \sup_d C(\Omega,d)$ itself can have Hausdorff discontinuities at non-$C^1$ domains remains an interesting open question.
+\end{remark}
+
+\section{Preliminaries}
+
+We record four elementary facts used throughout the paper.
+
+\begin{lemma}[Equivalence of interior and closure definitions]\label{lem:def-equiv}
+Let $\Omega \subset \C$ be a non-empty convex open set and fix $m, d \ge 1$. For any $A \in \C^{d\times d}$ with $W(A) \subseteq \overline{\Omega}$ and $\sigma(A) \subset \Omega$, and any $F \in H^\infty(\Omega, \C^{m\times m})$ with $\|F\|_{\infty,\Omega} \le 1$, we have $\|F(A)\| \le C^{(m)}(\Omega, d)$, where
+\[
+C^{(m)}(\Omega, d) := \sup\Bigl\{\|G(B)\| : B \in \C^{d\times d},\; W(B) \subset \Omega,\; G \in H^\infty(\Omega,\C^{m\times m}),\; \|G\|_{\infty,\Omega} \le 1\Bigr\}.
+\]
+Moreover, $C^{(1)}(\Omega, d) = C(\Omega, d)$ and $C^{(d)}(\Omega, d) = C_{cb}(\Omega, d)$.
+\end{lemma}
+
+\begin{proof}
+Pick any base point $z_0 \in \Omega$ and set $A_r := z_0 I_d + r(A - z_0 I_d)$ for $r \in (0, 1)$. Because $\Omega$ is convex and open, $W(A_r) = z_0 + r(W(A) - z_0) \subset \Omega$ is a compact subset of $\Omega$, so $\|F(A_r)\| \le C^{(m)}(\Omega, d)$ for every $r \in (0,1)$. Since $\sigma(A) \subset \Omega$ is compact, $F$ is holomorphic on a neighborhood of $\sigma(A)$, hence $F(A_r) \to F(A)$ as $r \uparrow 1$, yielding $\|F(A)\| \le C^{(m)}(\Omega, d)$. The identity $C^{(1)} = C$ is immediate, and $C^{(d)}(\Omega, d) = C_{cb}(\Omega, d)$ follows from Smith's theorem~\cite[Theorem~2.10]{Smith1983} applied to the evaluation map $H^\infty(\Omega) \to \C^{d\times d}$, $f \mapsto f(A)$, which yields $\|\Phi_A\|_{cb} = \|\Phi_A^{(d)}\|$.
+\end{proof}
+
+\begin{lemma}[Compact interior inclusion and lower semi-continuity]\label{lem:lsc}
+Let $\Omega \subset \C$ be a bounded convex open set and let $\{\Omega_n\}_{n\ge 1}$ be bounded convex open sets with $d_H(\overline{\Omega_n}, \overline{\Omega}) \to 0$.
+\begin{enumerate}
+\item[(a)] For every compact set $K \subset \Omega$, we have $K \subset \Omega_n$ for all sufficiently large $n$.
+\item[(b)] For every integer $d \ge 1$ and $m \ge 1$, $\liminf_{n\to\infty} C^{(m)}(\Omega_n, d) \ge C^{(m)}(\Omega, d)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $\eta := \dist(K, \partial\Omega) > 0$. If $w_n \in K \setminus \Omega_n$ for some $n$, then by the Hahn-Banach separation theorem there is a unit vector $u_n \in \T$ such that $\operatorname{Re}(\overline{u_n}(z - w_n)) \le 0$ for all $z \in \overline{\Omega_n}$. Then the point $w_n + \frac{\eta}{2} u_n \in \Omega$ has distance at least $\eta/2$ from $\overline{\Omega_n}$, forcing $d_H(\overline{\Omega_n}, \overline{\Omega}) \ge \eta/2$, impossible for large $n$.
+
+(b) Fix $0 \in \Omega$ by translation, and take any $A \in \C^{d\times d}$ with $W(A) \subset \Omega$ and $F \in H^\infty(\Omega,\C^{m\times m})$ with $\|F\|_{\infty,\Omega}\le 1$. Fix $r \in (0,1)$ so close to $1$ that $W(A) \subset r\Omega$. For all sufficiently large $n$, part~(a) gives $W(A) \subset \Omega_n$, and Hausdorff convergence gives $\overline{\Omega_n} \subset r^{-1}\Omega$. Setting $F_r(z) := F(rz)$ defines $F_r \in H^\infty(\Omega_n, \C^{m\times m})$ with $\|F_r\|_{\infty,\Omega_n} \le \|F\|_{\infty,\Omega} \le 1$, so $C^{(m)}(\Omega_n, d) \ge \|F_r(A)\|$ for all large $n$. Letting $n \to \infty$ and then $r \uparrow 1$ gives $\liminf_{n\to\infty} C^{(m)}(\Omega_n, d) \ge \|F(A)\|$. Taking the supremum over $(A, F)$ yields~(b).
+\end{proof}
+
+\begin{lemma}[Reducing boundary eigenvalues]\label{lem:reducing}
+Let $M \in \C^{k\times k}$ and suppose $\lambda \in \sigma(M)$ lies on a supporting line of $W(M)$, i.e., there exists $\nu \in \T$ such that $\operatorname{Re}(\overline{\nu}(z - \lambda)) \le 0$ for all $z \in W(M)$. Then $\ker(M - \lambda I_k) = \ker(M^* - \overline{\lambda} I_k)$, so $\ker(M - \lambda I_k)$ reduces $M$, its algebraic and geometric multiplicities coincide, and it is orthogonal to every other generalized eigenspace of $M$.
+\end{lemma}
+
+\begin{proof}
+Replacing $M$ by $\overline{\nu}(M - \lambda I_k)$, we may assume $\lambda = 0$ and $\operatorname{Re} W(M) \le 0$, so the Hermitian part $H := \frac{1}{2}(M + M^*)$ is negative semidefinite. If $M v = 0$, then $\langle H v, v \rangle = \operatorname{Re}\langle M v, v \rangle = 0$; since $H \le 0$, this forces $H v = 0$, hence $M^* v = (2H - M)v = 0$. The reverse inclusion follows identically from $M^* v = 0 \implies \langle H v, v \rangle = 0$. Thus $\ker M$ reduces $M$, giving an orthogonal decomposition $M = 0 \oplus M'$ with $\ker M' = \{0\}$, which establishes all remaining assertions.
+\end{proof}
+
+\begin{lemma}[Isometric Riesz invariant-subspace splitting]\label{lem:riesz-split}
+Let $A_n \to A$ in $\C^{k\times k}$ and let $\sigma(A) = \bigsqcup_{j=0}^s \sigma_j$ be a partition of $\sigma(A)$ into non-empty pairwise disjoint sets whose spectral subspaces $V_j$ of $A$ are mutually orthogonal, with $k_j := \dim V_j$. Then for all sufficiently large $n$ there exist isometries $Q_{n,j} : \C^{k_j} \to \C^k$ ($Q_{n,j}^* Q_{n,j} = I_{k_j}$) such that, setting $B_n^{(j)} := Q_{n,j}^* A_n Q_{n,j} \in \C^{k_j\times k_j}$ and $R_n := [Q_{n,0} \;\cdots\; Q_{n,s}] \in \C^{k\times k}$:
+\begin{enumerate}
+\item[(a)] $R_n$ is invertible, $R_n \to R$ for a unitary matrix $R$, and $\|R_n\|\|R_n^{-1}\| \to 1$;
+\item[(b)] $B_n^{(j)} \to B^{(j)} := Q_j^* A Q_j$ with $\sigma(B^{(j)}) = \sigma_j$, and $W(B_n^{(j)}) \subseteq W(A_n)$ for every $j$;
+\item[(c)] for every $m \ge 1$ and every $F \in H^\infty(\Omega_n, \C^{m\times m})$ holomorphic on a neighborhood of $\sigma(A_n)$,
+\[
+(I_m \otimes R_n)^{-1} F(A_n) (I_m \otimes R_n) = \bigoplus_{j=0}^s F(B_n^{(j)}), \qquad
+\|F(A_n)\| \le \|R_n\|\|R_n^{-1}\| \max_{0 \le j \le s} \|F(B_n^{(j)})\|.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Choose pairwise disjoint positively oriented closed contours $\Gamma_j$ separating $\sigma_j$ from $\sigma(A) \setminus \sigma_j$. For large $n$, $\sigma(A_n)$ avoids $\bigcup_j \Gamma_j$, so the Riesz projections $P_{n,j} := \frac{1}{2\pi i} \int_{\Gamma_j} (z I_k - A_n)^{-1}\,dz$ converge to the orthogonal spectral projections $P_j$ onto $V_j$, and $V_{n,j} := \ran(P_{n,j})$ is $A_n$-invariant of dimension $k_j$. Fix an isometric matrix $Q_j : \C^{k_j} \to \C^k$ with $\ran(Q_j) = V_j$, so $R := [Q_0 \;\cdots\; Q_s]$ is unitary. For large $n$, $Q_j^* P_{n,j}^* P_{n,j} Q_j \to I_{k_j}$ is positive definite; define
+\[
+Q_{n,j} := P_{n,j} Q_j \bigl(Q_j^* P_{n,j}^* P_{n,j} Q_j\bigr)^{-1/2}.
+\]
+Then $Q_{n,j}^* Q_{n,j} = I_{k_j}$, $\ran(Q_{n,j}) = V_{n,j}$, and $Q_{n,j} \to Q_j$, proving~(a). Because $Q_{n,j}$ is an isometry, $W(B_n^{(j)}) = W(Q_{n,j}^* A_n Q_{n,j}) \subseteq W(A_n)$ and $B_n^{(j)} \to Q_j^* A Q_j =: B^{(j)}$, proving~(b). Because $V_{n,j} = \ran(Q_{n,j})$ is $A_n$-invariant and $Q_{n,j} Q_{n,j}^*$ is the orthogonal projection onto $V_{n,j}$, we have $A_n Q_{n,j} = Q_{n,j} Q_{n,j}^* A_n Q_{n,j} = Q_{n,j} B_n^{(j)}$ for every $j$. Hence $A_n R_n = R_n \bigoplus_{j=0}^s B_n^{(j)}$, i.e., $R_n^{-1} A_n R_n = \bigoplus_{j=0}^s B_n^{(j)}$. Applying the Cauchy integral formula for $F(A_n)$ immediately yields~(c), since $\|I_m \otimes R_n\| = \|R_n\|$ and $\|(I_m \otimes R_n)^{-1}\| = \|R_n^{-1}\|$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:c1-continuity}: \texorpdfstring{$C^1$}{C1} Continuity and Attainment}
+
+We first record outer-normal stability at any $C^1$ boundary point, then establish the local boundary collapse lemma in a form applicable simultaneously to bounded Hausdorff limits (Theorem~\ref{thm:c1-continuity}) and rescaled thin lenses (Theorem~\ref{thm:thin-lens}).
+
+\begin{lemma}[$C^1$ outer-normal convergence]\label{lem:normal-conv}
+Let $\Omega \subset \C$ be a bounded convex open set, let $\lambda \in \partial\Omega$ have a unique outer unit normal $\nu_0 \in \T$, and let $\{\Omega_n\}_{n\ge 1}$ be bounded convex open sets with $d_H(\overline{\Omega_n}, \overline{\Omega}) \to 0$. Whenever $p_n \in \partial\Omega_n$ satisfies $p_n \to \lambda$ and $u_n \in \T$ is an outer unit normal to $\Omega_n$ at $p_n$, one has $u_n \to \nu_0$.
+\end{lemma}
+
+\begin{proof}
+By compactness of $\T$, pass to a subsequence $u_{n_\ell} \to u \in \T$. For any $z \in \overline{\Omega}$, Hausdorff convergence supplies $z_\ell \in \overline{\Omega_{n_\ell}}$ with $z_\ell \to z$. Letting $\ell \to \infty$ in $\operatorname{Re}(\overline{u_{n_\ell}}(z_\ell - p_{n_\ell})) \le 0$ gives $\operatorname{Re}(\overline{u}(z - \lambda)) \le 0$ for all $z \in \overline{\Omega}$. Thus $u$ is an outer unit normal to $\Omega$ at $\lambda$, forcing $u = \nu_0$ by uniqueness. Hence $u_n \to \nu_0$.
+\end{proof}
+
+\begin{lemma}[Local $C^1$ boundary collapse]\label{lem:c1-collapse}
+Fix integers $k \ge 1$ and $m \ge 1$, a point $\lambda \in \C$, and a unit vector $\nu_0 \in \T$. Let $\{\Omega_n\}_{n\ge 1}$ be a sequence of convex open subsets of $\C$ satisfying the local $C^1$ normal condition at $(\lambda, \nu_0)$:
+\begin{equation}\label{eq:local-c1}
+\begin{gathered}
+\text{whenever } p_n \in \partial\Omega_n \text{ satisfies } p_n \to \lambda \text{ and } u_n \in \T \text{ is an outer unit normal}\\
+\text{to } \Omega_n \text{ at } p_n,\text{ one has } u_n \to \nu_0.
+\end{gathered}
+\end{equation}
+Then for every sequence $B_n \in \C^{k\times k}$ with $W(B_n) \subset \Omega_n$ and $B_n \to \lambda I_k$, and every sequence $F_n \in H^\infty(\Omega_n, \C^{m\times m})$ with $\|F_n\|_{\infty,\Omega_n} \le 1$,
+\[
+\limsup_{n\to\infty} \|F_n(B_n)\| \le 1.
+\]
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $k \ge 1$. For $k = 1$, $B_n = [b_n]$ with $b_n \in \Omega_n$, so $\|F_n(B_n)\| = \|F_n(b_n)\| \le 1$.
+
+Now let $k \ge 2$ and assume the claim holds for all dimensions $1 \le k' < k$. Pass to a subsequence attaining $\limsup_{n\to\infty} \|F_n(B_n)\|$. If $\Omega_n = \C$ infinitely often, Liouville's theorem makes $F_n$ constant of norm at most~$1$ and we are done; thus we may assume $\partial\Omega_n \ne \emptyset$ for all $n$. Let $\mu_n := \frac{1}{k}\tr(B_n)$. Since $\mu_n$ is the average of the diagonal entries of $B_n$, $\mu_n \in W(B_n) \subset \Omega_n$, and $\mu_n \to \lambda$. Set $r_n := \|B_n - \mu_n I_k\| \to 0$. If $r_n = 0$ infinitely often, $B_n = \mu_n I_k$ is scalar and $\|F_n(B_n)\| \le 1$; hence assume $r_n > 0$ for all $n$.
+
+Rescale via
+\[
+\widetilde{B}_n := r_n^{-1}(B_n - \mu_n I_k), \qquad \widetilde{\Omega}_n := r_n^{-1}(\Omega_n - \mu_n), \qquad \widetilde{F}_n(w) := F_n(\mu_n + r_n w).
+\]
+Then $\|\widetilde{B}_n\| = 1$, $\tr(\widetilde{B}_n) = 0$, $0 \in W(\widetilde{B}_n) \subset \widetilde{\Omega}_n$, $\|\widetilde{F}_n\|_{\infty,\widetilde{\Omega}_n} \le 1$, and $\widetilde{F}_n(\widetilde{B}_n) = F_n(B_n)$. Set $\delta_n := \dist(0, \partial\widetilde{\Omega}_n) \in (0, \infty)$. Passing to a further subsequence, assume $\widetilde{B}_n \to \widetilde{B}$ (so $\|\widetilde{B}\| = 1$ and $\tr(\widetilde{B}) = 0$) and $\delta_n \to \delta \in [0, \infty]$.
+
+\emph{Case 1: $\delta = \infty$.} For all large $n$, $\delta_n > 1$, so $D(0, \delta_n) \subseteq \widetilde{\Omega}_n$ and $\|\widetilde{B}_n / \delta_n\| = 1/\delta_n < 1$. Applying the matrix-valued von Neumann inequality (via Sz.-Nagy's unitary dilation of the contraction $\widetilde{B}_n / \delta_n$) to $g_n(z) := \widetilde{F}_n(\delta_n z) \in H^\infty(\D, \C^{m\times m})$ gives $\|F_n(B_n)\| = \|g_n(\widetilde{B}_n / \delta_n)\| \le \|g_n\|_{\infty,\D} \le 1$.
+
+\emph{Case 2: $\delta \in [0, \infty)$.} Define the open half-plane $H_\delta := \{w \in \C : \operatorname{Re}(\overline{\nu_0} w) < \delta\}$. We verify two geometric properties:
+\begin{enumerate}
+\item[(i)] \emph{Every compact $K \subset H_\delta$ lies in $\widetilde{\Omega}_n$ for all large $n$.} Suppose toward a contradiction that along a subsequence there exists $w_n \in K \setminus \widetilde{\Omega}_n$. Since $0 \in \widetilde{\Omega}_n$ and $\widetilde{\Omega}_n$ is convex and open, the segment $[0, w_n]$ meets $\partial\widetilde{\Omega}_n$ at a unique point $q_n = t_n w_n$ with $t_n \in (0, 1]$. Let $u_n \in \T$ be an outer unit normal to $\widetilde{\Omega}_n$ at $q_n$. Then $u_n$ is also an outer unit normal to $\Omega_n$ at $p_n := \mu_n + r_n q_n \in \partial\Omega_n$. Since $q_n$ is bounded and $r_n \to 0$, we have $p_n \to \lambda$, so $u_n \to \nu_0$ by~\eqref{eq:local-c1}. Because $\overline{D(0, \delta_n)} \subseteq \overline{\widetilde{\Omega}_n}$, the point $\delta_n u_n \in \overline{\widetilde{\Omega}_n}$ satisfies $\operatorname{Re}(\overline{u_n}(\delta_n u_n - q_n)) \le 0$, i.e., $\operatorname{Re}(\overline{u_n} q_n) \ge \delta_n > 0$. Dividing by $t_n \in (0, 1]$ yields $\operatorname{Re}(\overline{u_n} w_n) \ge t_n^{-1}\delta_n \ge \delta_n$. Passing to a limit point $w \in K$ of $\{w_n\}$ gives $\operatorname{Re}(\overline{\nu_0} w) \ge \delta$, contradicting $K \subset H_\delta$.
+\item[(ii)] \emph{$W(\widetilde{B}) \subseteq \overline{H_\delta}$.} For each $n$, choose $q_n^* \in \partial\widetilde{\Omega}_n$ with $|q_n^*| = \delta_n > 0$. Because $D(0, \delta_n) \subseteq \widetilde{\Omega}_n$ is tangent to $\partial\widetilde{\Omega}_n$ at $q_n^*$, the unit vector $u_n^* := q_n^* / \delta_n$ is an outer unit normal to $\widetilde{\Omega}_n$ at $q_n^*$, hence to $\Omega_n$ at $p_n^* := \mu_n + r_n q_n^* \in \partial\Omega_n$. Since $|p_n^* - \mu_n| = r_n \delta_n \to 0$ (as $\delta_n \to \delta < \infty$), we have $p_n^* \to \lambda$, so $u_n^* \to \nu_0$ by~\eqref{eq:local-c1}. Every $w \in W(\widetilde{B}_n) \subset \widetilde{\Omega}_n$ satisfies $\operatorname{Re}(\overline{u_n^*} w) \le \operatorname{Re}(\overline{u_n^*} q_n^*) = \delta_n$; letting $n \to \infty$ gives $W(\widetilde{B}) \subseteq \overline{H_\delta}$.
+\end{enumerate}
+
+Now partition $\sigma(\widetilde{B}) = \sigma_0 \sqcup \{\xi_1, \dots, \xi_s\}$ where $\sigma_0 := \sigma(\widetilde{B}) \cap H_\delta$ and $\xi_1, \dots, \xi_s$ are the distinct eigenvalues of $\widetilde{B}$ on $\partial H_\delta$. By Lemma~\ref{lem:reducing}, each $\xi_j$ is a reducing eigenvalue of $\widetilde{B}$, so the spectral subspaces of $\widetilde{B}$ for $\sigma_0, \{\xi_1\}, \dots, \{\xi_s\}$ are mutually orthogonal. Apply Lemma~\ref{lem:riesz-split} to $\widetilde{B}_n \to \widetilde{B}$ (omitting $j = 0$ if $\sigma_0 = \emptyset$) to obtain blocks $\widetilde{B}_n^{(0)} \in \C^{k_0\times k_0}$ and $\widetilde{B}_n^{(j)} \in \C^{k_j\times k_j}$ ($1 \le j \le s$) with $W(\widetilde{B}_n^{(j)}) \subset \widetilde{\Omega}_n$, $\widetilde{B}_n^{(j)} \to \xi_j I_{k_j}$ for $j \ge 1$, and $\|R_n\|\|R_n^{-1}\| \to 1$.
+
+\emph{Interior block ($j=0$, if $k_0 > 0$).} By property~(i) and Montel's theorem applied entrywise to the $m\times m$ functions $\widetilde{F}_n$, pass to a subsequence converging uniformly on compact subsets of $H_\delta$ to some $G \in H^\infty(H_\delta, \C^{m\times m})$ with $\|G\|_{\infty,H_\delta} \le 1$. Since $\sigma(\widetilde{B}^{(0)}) = \sigma_0 \subset H_\delta$, the Cauchy integral formula yields $\widetilde{F}_n(\widetilde{B}_n^{(0)}) \to G(\widetilde{B}^{(0)})$. For every $\varepsilon > 0$, the shifted matrix $M_\varepsilon := \widetilde{B}^{(0)} - \varepsilon \nu_0 I_{k_0}$ satisfies $W(M_\varepsilon) \subset H_\delta$, so the Cayley transform maps $H_\delta$ conformally onto $\D$ and sends $M_\varepsilon$ to a strict contraction; by the matrix-valued von Neumann inequality, $\|G(M_\varepsilon)\| \le \|G\|_{\infty,H_\delta} \le 1$. Letting $\varepsilon \downarrow 0$ gives $\|G(\widetilde{B}^{(0)})\| \le 1$.
+
+\emph{Boundary blocks ($1 \le j \le s$).} Necessarily $k_j < k$: if $k_j = k$, then $\widetilde{B} = \xi_j I_k$, forcing $\xi_j = \frac{1}{k}\tr(\widetilde{B}) = 0$ and $\widetilde{B} = 0$, contradicting $\|\widetilde{B}\| = 1$. Rescaling back via $B_n^{(j)} := \mu_n I_{k_j} + r_n \widetilde{B}_n^{(j)} \in \C^{k_j\times k_j}$, we have $W(B_n^{(j)}) \subset \Omega_n$, $B_n^{(j)} \to \lambda I_{k_j}$, and $\widetilde{F}_n(\widetilde{B}_n^{(j)}) = F_n(B_n^{(j)})$. Since $k_j < k$, the induction hypothesis gives $\limsup_{n\to\infty} \|\widetilde{F}_n(\widetilde{B}_n^{(j)})\| \le 1$.
+
+Combining the interior and boundary blocks via Lemma~\ref{lem:riesz-split}(c) yields $\limsup_{n\to\infty} \|F_n(B_n)\| \le 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:c1-continuity}]
+Fix $d \ge 2$ and $m \in \{1, d\}$, recalling from Lemma~\ref{lem:def-equiv} that $C^{(1)} = C$ and $C^{(d)} = C_{cb}$.
+
+\emph{Proof of (a).} By Lemma~\ref{lem:lsc}(b), $\liminf_{n\to\infty} C^{(m)}(\Omega_n, d) \ge C^{(m)}(\Omega, d)$. For upper semi-continuity, pass to a subsequence attaining $\limsup_{n\to\infty} C^{(m)}(\Omega_n, d)$ and choose $A_n \in \C^{d\times d}$ with $W(A_n) \subset \Omega_n$ and $F_n \in H^\infty(\Omega_n, \C^{m\times m})$ with $\|F_n\|_{\infty,\Omega_n} \le 1$ such that $\|F_n(A_n)\| \ge C^{(m)}(\Omega_n, d) - 1/n$. Because $\{\Omega_n\}$ is uniformly bounded, $\|A_n\| \le 2\sup_{z\in W(A_n)}|z|$ is uniformly bounded; passing to a subsequence, $A_n \to A$ with $W(A) \subseteq \overline{\Omega}$.
+
+Partition $\sigma(A) = \sigma_0 \sqcup \{\lambda_1, \dots, \lambda_s\}$ where $\sigma_0 := \sigma(A) \cap \Omega$ and $\lambda_j \in \sigma(A) \cap \partial\Omega$. By Lemma~\ref{lem:reducing}, each $\lambda_j$ is a reducing eigenvalue of $A$, so Lemma~\ref{lem:riesz-split} applies to $A_n \to A$ and produces blocks $A_n^{(0)} \to A^{(0)}$ (with $\sigma(A^{(0)}) = \sigma_0 \subset \Omega$ and $W(A^{(0)}) \subseteq \overline{\Omega}$) and $A_n^{(j)} \to \lambda_j I_{k_j}$ ($1 \le j \le s$) with $W(A_n^{(j)}) \subset \Omega_n$ and $\|R_n\|\|R_n^{-1}\| \to 1$.
+
+If $k_0 > 0$, Lemma~\ref{lem:lsc}(a) and Montel's theorem give a subsequence $F_n \to G \in H^\infty(\Omega, \C^{m\times m})$ uniformly on compacts of $\Omega$ with $\|G\|_{\infty,\Omega} \le 1$, so $F_n(A_n^{(0)}) \to G(A^{(0)})$, and Lemma~\ref{lem:def-equiv} gives $\|G(A^{(0)})\| \le C^{(m)}(\Omega, k_0) \le C^{(m)}(\Omega, d)$. For each boundary block $j \ge 1$, because $\Omega$ has $C^1$ boundary, Lemma~\ref{lem:normal-conv} verifies condition~\eqref{eq:local-c1} at $\lambda_j$, so Lemma~\ref{lem:c1-collapse} yields $\limsup_{n\to\infty} \|F_n(A_n^{(j)})\| \le 1 \le C^{(m)}(\Omega, d)$. By Lemma~\ref{lem:riesz-split}(c), $\limsup_{n\to\infty} \|F_n(A_n)\| \le C^{(m)}(\Omega, d)$, completing~(a). The specialization to $\Omega = \D$ follows from $C(\D,d) = C_{cb}(\D,d) = 2$ for $d \ge 2$~\cite{OkuboAndo1975,Crouzeix2004}.
+
+\emph{Proof of (b).} Take the constant sequence $\Omega_n \equiv \Omega$ in the proof of~(a), with $\|F_n(A_n)\| \to C^{(m)}(\Omega, d)$. By Crouzeix~\cite[Corollary~4.2]{Crouzeix2016}, $C^{(m)}(\Omega, d) \ge C(\Omega, 2) \ge 3/2 > 1$. Because every boundary block satisfies $\limsup_{n\to\infty} \|F_n(A_n^{(j)})\| \le 1$, we must have $k_0 \ge 1$ and $\|G(A^{(0)})\| = C^{(m)}(\Omega, d)$. Choosing any $z_0 \in \Omega$ and setting $A_* := A^{(0)} \oplus z_0 I_{d - k_0} \in \C^{d\times d}$ gives
+\[
+W(A_*) = \conv\bigl(W(A^{(0)}) \cup \{z_0\}\bigr) \subseteq \overline{\Omega}, \qquad
+\sigma(A_*) = \sigma(A^{(0)}) \cup \{z_0\} \subset \Omega,
+\]
+and $\|G(A_*)\| = \max\{\|G(A^{(0)})\|, \|G(z_0)\|\} = C^{(m)}(\Omega, d)$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:thin-lens}: Thin-Lens Strip Limit}
+
+For $\alpha \in (0, \pi/2)$, recall $L_\alpha = \{x + i y : |x| < 1,\; |y| < y_\alpha(x)\}$ where
+\[
+y_\alpha(x) := \sqrt{\csc^2\alpha - x^2} - \cot\alpha = \frac{1 - x^2}{\sqrt{\csc^2\alpha - x^2} + \cot\alpha}, \qquad x \in [-1, 1].
+\]
+Observe four exact properties of $y_\alpha$ on $(-1, 1)$:
+\begin{align}
+y_\alpha(0) &= \csc\alpha - \cot\alpha = \tan(\alpha/2), & y_\alpha(\pm 1) &= 0, \label{eq:yalpha-vals} \\
+y_\alpha'(x) &= \frac{-x}{\sqrt{\csc^2\alpha - x^2}}, & |y_\alpha'(x)| &\le \frac{1}{\sqrt{\csc^2\alpha - 1}} = \tan\alpha, \label{eq:yalpha-deriv} \\
+y_\alpha''(x) &= -\frac{\csc^2\alpha}{(\csc^2\alpha - x^2)^{3/2}} < 0, & \frac{1 - |x|}{y_\alpha(x)} &\ge \cot\alpha. \label{eq:yalpha-conc}
+\end{align}
+The last inequality in~\eqref{eq:yalpha-conc} follows directly from the mean value theorem between $x$ and $\sgn(x) \in \{\pm 1\}$ using $y_\alpha(\pm 1) = 0$ and $|y_\alpha'| \le \tan\alpha$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:thin-lens}]
+Fix $d \ge 2$ and $m \in \{1, d\}$.
+
+\emph{Lower bound.} Set $c_\alpha := \cot(\alpha/2) = \csc\alpha + \cot\alpha = 1 / y_\alpha(0)$. By affine invariance, $C^{(m)}(L_\alpha, d) = C^{(m)}(c_\alpha L_\alpha, d)$. Since $y_\alpha(x) \le y_\alpha(0) = 1/c_\alpha$, we have $c_\alpha L_\alpha \subseteq S_0$. Moreover, for any $X \in \R$ with $|X| < c_\alpha$,
+\[
+c_\alpha y_\alpha(X / c_\alpha) = \left(1 - \frac{X^2}{c_\alpha^2}\right) \frac{\csc\alpha + \cot\alpha}{\sqrt{\csc^2\alpha - X^2/c_\alpha^2} + \cot\alpha} \ge 1 - \frac{X^2}{c_\alpha^2} \xrightarrow{\alpha\to 0^+} 1.
+\]
+Hence every compact $K \subset S_0$ lies in $c_\alpha L_\alpha$ for all sufficiently small $\alpha > 0$. For any $A \in \C^{d\times d}$ with $W(A) \subset S_0$ and $F \in H^\infty(S_0,\C^{m\times m})$ with $\|F\|_{\infty,S_0}\le 1$, we have $W(A) \subset c_\alpha L_\alpha \subseteq S_0$ for small $\alpha$, so $C^{(m)}(L_\alpha, d) \ge \|F(A)\|$. Taking the supremum yields $\liminf_{\alpha\to 0^+} C^{(m)}(L_\alpha, d) \ge C^{(m)}(S_0, d)$.
+
+\emph{Upper bound.} Fixing $m \in \{1, d\}$, we prove by induction on $k \in \{1, \dots, d\}$ that for any sequence $\alpha_n \to 0^+$, any $A_n \in \C^{k\times k}$ with $W(A_n) \subset L_{\alpha_n}$, and any $F_n \in H^\infty(L_{\alpha_n}, \C^{m\times m})$ with $\|F_n\|_{\infty,L_{\alpha_n}} \le 1$,
+\[
+\limsup_{n\to\infty} \|F_n(A_n)\| \le C^{(m)}(S_0, k).
+\]
+For $k = 1$ this is immediate since $\|F_n(A_n)\| \le 1 = C^{(m)}(S_0, 1)$.
+
+Let $k \ge 2$ and assume the claim holds for all $1 \le k' < k$. Pass to a subsequence attaining $\limsup_{n\to\infty} \|F_n(A_n)\|$. Set $\mu_n := \frac{1}{k}\tr(A_n) \in W(A_n) \subset L_{\alpha_n}$, $x_n := \operatorname{Re}\mu_n \in (-1, 1)$, $h_n := y_{\alpha_n}(x_n) > 0$, and $r_n := \|A_n - \mu_n I_k\|$. If $r_n = 0$ infinitely often, $A_n$ is scalar and $\|F_n(A_n)\| \le 1$; assume $r_n > 0$ for all $n$. Passing to a subsequence, $r_n / h_n \to \rho \in [0, \infty]$.
+
+\emph{Case A: $\rho = \infty$ (so $h_n / r_n \to 0$).} Define $\widehat{A}_n := r_n^{-1}(A_n - \mu_n I_k)$, so $\|\widehat{A}_n\| = 1$ and $\tr(\widehat{A}_n) = 0$. By concavity of $y_{\alpha_n}$ and~\eqref{eq:yalpha-deriv}, every $z = x + i y \in L_{\alpha_n}$ satisfies
+\[
+|y| \le y_{\alpha_n}(x_n) + |y_{\alpha_n}'(x_n)|\,|x - x_n| \le h_n + (\tan\alpha_n)|x - x_n|.
+\]
+Since $\mu_n \in L_{\alpha_n}$ has $|\operatorname{Im}\mu_n| < h_n$, for every unit vector $v \in \C^k$ the point $z = \langle A_n v, v \rangle \in W(A_n) \subset L_{\alpha_n}$ satisfies
+\[
+|\operatorname{Im}\langle (A_n - \mu_n I_k)v, v \rangle| \le |\operatorname{Im} z| + |\operatorname{Im}\mu_n| \le 2 h_n + (\tan\alpha_n)|\operatorname{Re}(z - \mu_n)|.
+\]
+Dividing by $r_n$ and using $|\langle \widehat{A}_n v, v \rangle| \le \|\widehat{A}_n\| = 1$ gives $|\langle (\operatorname{Im}\widehat{A}_n) v, v \rangle| \le \frac{2h_n}{r_n} + \tan\alpha_n$. Because $\operatorname{Im}\widehat{A}_n := \frac{1}{2i}(\widehat{A}_n - \widehat{A}_n^*)$ is Hermitian, its operator norm equals its numerical radius, so
+\[
+\|\operatorname{Im}\widehat{A}_n\| \le \frac{2 h_n}{r_n} + \tan\alpha_n \xrightarrow{n\to\infty} 0.
+\]
+Passing to a subsequence, $\widehat{A}_n \to \widehat{A}$ where $\widehat{A} = \widehat{A}^*$, $\|\widehat{A}\| = 1$, and $\tr(\widehat{A}) = 0$. Thus $\widehat{A}$ is Hermitian with orthogonal eigenspaces and at least two distinct real eigenvalues, so every eigenspace has dimension $k_j < k$. Applying Lemma~\ref{lem:riesz-split} to $\widehat{A}_n \to \widehat{A}$ gives isometries $Q_{n,j} : \C^{k_j} \to \C^k$ and $R_n = [Q_{n,1} \;\cdots\; Q_{n,s}]$ with $\|R_n\|\|R_n^{-1}\| \to 1$. Setting $A_n^{(j)} := Q_{n,j}^* A_n Q_{n,j} = \mu_n I_{k_j} + r_n \widehat{A}_n^{(j)}$, we have $W(A_n^{(j)}) \subseteq W(A_n) \subset L_{\alpha_n}$ and $\|F_n(A_n)\| \le \|R_n\|\|R_n^{-1}\| \max_j \|F_n(A_n^{(j)})\|$. By the induction hypothesis on each $k_j < k$, $\limsup_{n\to\infty} \|F_n(A_n)\| \le \max_j C^{(m)}(S_0, k_j) \le C^{(m)}(S_0, k)$.
+
+\emph{Case B: $\rho \in [0, \infty)$.} Rescale via $T_n(z) := h_n^{-1}(z - x_n)$, setting $\widetilde{A}_n := T_n(A_n)$, $\widetilde{L}_n := T_n(L_{\alpha_n})$, and $\widetilde{F}_n(w) := F_n(x_n + h_n w)$. Then
+\[
+\|\widetilde{A}_n\| \le \frac{\|A_n - \mu_n I_k\|}{h_n} + \frac{|\operatorname{Im}\mu_n|}{h_n} \le \frac{r_n}{h_n} + 1
+\]
+is uniformly bounded, so pass to a subsequence $\widetilde{A}_n \to \widetilde{A}$. Explicitly,
+\[
+\widetilde{L}_n = \bigl\{X + i Y : |x_n + h_n X| < 1,\; |Y| < g_n(X)\bigr\}, \qquad g_n(X) := \frac{y_{\alpha_n}(x_n + h_n X)}{h_n}.
+\]
+Fix any $M > 0$. By~\eqref{eq:yalpha-conc}, $\frac{1 - |x_n|}{h_n} \ge \cot\alpha_n \to \infty$, so $[-M, M]$ lies in the domain of $g_n$ for all large $n$. By~\eqref{eq:yalpha-deriv} and $g_n(0) = 1$, for all $X \in [-M, M]$:
+\[
+|g_n'(X)| = |y_{\alpha_n}'(x_n + h_n X)| \le \tan\alpha_n \to 0, \qquad |g_n(X) - 1| \le M \tan\alpha_n \to 0.
+\]
+Consequently, every compact $K \subset S_0$ lies in $\widetilde{L}_n$ for all large $n$, $W(\widetilde{A}) \subseteq \overline{S_0}$, and for every $\xi \in \partial S_0 = \{\operatorname{Im} w = \sigma\}$ ($\sigma \in \{\pm 1\}$) and any $p_n = X_n + i Y_n \in \partial\widetilde{L}_n$ with $p_n \to \xi$, for large $n$ the point $p_n$ lies on the smooth arc $Y_n = \sigma g_n(X_n)$, whose unique outer unit normal is
+\[
+u_n = \frac{-g_n'(X_n) + i\sigma}{\sqrt{1 + g_n'(X_n)^2}} \xrightarrow{n\to\infty} i\sigma.
+\]
+Thus $\{\widetilde{L}_n\}$ satisfies the local $C^1$ normal condition~\eqref{eq:local-c1} at every $(\xi, i\sigma)$ with $\xi \in \partial S_0$.
+
+Applying Lemma~\ref{lem:reducing} and Lemma~\ref{lem:riesz-split} to $\widetilde{A}_n \to \widetilde{A}$ with $\sigma(\widetilde{A}) = (\sigma(\widetilde{A}) \cap S_0) \sqcup \{\xi_1, \dots, \xi_s\}$ splits $\widetilde{A}_n$ into an interior block $\widetilde{A}_n^{(0)} \to \widetilde{A}^{(0)}$ (for which Montel's theorem on $S_0$ and Lemma~\ref{lem:def-equiv} yield $\lim \|\widetilde{F}_n(\widetilde{A}_n^{(0)})\| \le C^{(m)}(S_0, k_0) \le C^{(m)}(S_0, k)$) and boundary blocks $\widetilde{A}_n^{(j)} \to \xi_j I_{k_j}$ (for which Lemma~\ref{lem:c1-collapse} yields $\limsup \|\widetilde{F}_n(\widetilde{A}_n^{(j)})\| \le 1 \le C^{(m)}(S_0, k)$). Hence $\limsup_{n\to\infty} \|F_n(A_n)\| \le C^{(m)}(S_0, k)$, completing the induction and the proof.
+\end{proof}
+
+\section{Proof of Theorems~\ref{thm:strip-and-trunc}, \ref{thm:discontinuity}, and~\ref{thm:line-segment}}
+
+\subsection{Self-contained evaluation of \texorpdfstring{$C(S_0, 2) = C_{cb}(S_0, 2)$}{C(S0, 2) = Ccb(S0, 2)}}
+
+\begin{lemma}[Explicit $2\times 2$ contraction similarity]\label{lem:2x2-sim}
+Let $s \in (0, 1)$, $\gamma \ge 0$, and set $K := s\bigl(\gamma + \sqrt{\gamma^2 + 1}\bigr)$. Define
+\[
+B_0 := \begin{pmatrix} s & 2s\gamma \\ 0 & -s \end{pmatrix}, \qquad
+U := \frac{1}{\sqrt{K^2 + s^2}} \begin{pmatrix} K & s \\ -s & K \end{pmatrix}, \qquad
+D := \begin{pmatrix} 1 & 0 \\ 0 & K \end{pmatrix}.
+\]
+Then $U$ is real orthogonal, $2s\gamma = (K^2 - s^2)/K$, and
+\begin{equation}\label{eq:exact-sim}
+D U^T B_0 U D^{-1} = \begin{pmatrix} 0 & 1 \\ s^2 & 0 \end{pmatrix},
+\end{equation}
+which has spectral norm $\max(1, s^2) = 1$. In particular, for any $m \ge 1$ and any $G \in H^\infty(\D, \C^{m\times m})$ with $\|G\|_{\infty,\D} \le 1$, we have $\|G(B_0)\| \le \max(1, K)$.
+\end{lemma}
+
+\begin{proof}
+Because $K / s = \gamma + \sqrt{\gamma^2 + 1}$ solves $r - r^{-1} = 2\gamma$, multiplying by $s$ gives $K - s^2 / K = 2s\gamma$, i.e., $2s\gamma = (K^2 - s^2)/K$. Orthogonality of $U$ is immediate ($U^T U = I_2$). Multiplying $K B_0 = \begin{pmatrix} s K & K^2 - s^2 \\ 0 & -s K \end{pmatrix}$ by unnormalized $\widetilde{U} = \begin{pmatrix} K & s \\ -s & K \end{pmatrix}$ gives
+\[
+D \widetilde{U}^T (K B_0) \widetilde{U} = K(K^2 + s^2) \begin{pmatrix} 0 & 1 \\ s^2 & 0 \end{pmatrix} D,
+\]
+as verified directly entry by entry (and formally in Lean~4.36.0 as \texttt{similarity\_core\_identity}). Dividing by $K(K^2 + s^2)$ and multiplying on the right by $D^{-1}$ yields~\eqref{eq:exact-sim}. Let $C := \begin{pmatrix} 0 & 1 \\ s^2 & 0 \end{pmatrix}$. Since $s \in (0, 1)$, $\|C(x,y)\|_2^2 = |y|^2 + s^4 |x|^2 \le |x|^2 + |y|^2$, so $\|C\| = 1$ with $\sigma(C) = \{\pm s\} \subset \D$, and the matrix-valued von Neumann inequality gives $\|G(C)\| \le \|G\|_{\infty,\D} \le 1$. If $K \le 1$, direct computation of the largest singular value of $B_0$ gives $\|B_0\| = \frac{2s\gamma + \sqrt{4s^2 + 4s^2\gamma^2}}{2} = s(\gamma + \sqrt{\gamma^2 + 1}) = K \le 1$, so the matrix-valued von Neumann inequality applied directly to $B_0$ gives $\|G(B_0)\| \le 1$. If $K > 1$, then $\|D\|\|D^{-1}\| = K$, and~\eqref{eq:exact-sim} yields $\|G(B_0)\| \le \|D\|\|D^{-1}\|\|G(C)\| \le K$.
+\end{proof}
+
+\begin{lemma}[Mittag-Leffler monotonicity in the imaginary parameter]\label{lem:dfdv}
+For $u \ge 0$ and $v \in (0, 1)$, define
+\[
+F(u, v) := \left|\tanh\!\left(\frac{\pi}{4}(u + i v)\right)\right| \frac{\sqrt{1 - v^2} + \sqrt{1 + u^2}}{\sqrt{u^2 + v^2}}.
+\]
+Then $\frac{\partial}{\partial v} \log\!\bigl(F(u, v)^2\bigr) < 0$ for all $(u, v) \in [0, \infty) \times (0, 1)$. Consequently, $F(u, v) < g(u)$ for all $u > 0, v \in (0,1)$, and $F(0, v) < \pi/2$ for all $v \in (0, 1)$.
+\end{lemma}
+
+\begin{proof}
+Using $|\tanh(\frac{x+iy}{2})|^2 = \frac{\cosh x - \cos y}{\cosh x + \cos y}$ with $x = \frac{\pi}{2} u$ and $y = \frac{\pi}{2} v$, direct differentiation gives
+\[
+\frac{\partial}{\partial v} \log\!\bigl(F(u, v)^2\bigr)
+= \frac{\pi \cosh(\frac{\pi}{2} u)\sin(\frac{\pi}{2} v)}{\sinh^2(\frac{\pi}{2} u) + \sin^2(\frac{\pi}{2} v)}
+  - \frac{2v}{u^2 + v^2}
+  - \frac{2v}{\sqrt{1 - v^2}\bigl(\sqrt{1 - v^2} + \sqrt{1 + u^2}\bigr)}.
+\]
+Denote the first term on the right-hand side by $L(u,v)$ and the two subtracted terms by $T_1(u,v)$ and $T_2(u,v)$. We show $L(u,v) < T_1(u,v) + T_2(u,v)$ in two regimes.
+
+\emph{Case 1: $u \ge 2$.} Since $0 < \sin(\frac{\pi}{2} v) < \frac{\pi}{2} v$ and $\sin^2(\frac{\pi}{2} v) > 0$, we have
+\[
+\frac{u\, L(u,v)}{v} < \frac{\pi^2}{2} \frac{u \cosh(\frac{\pi}{2} u)}{\sinh^2(\frac{\pi}{2} u)} = \pi \frac{x \cosh x}{\sinh^2 x}, \qquad x := \frac{\pi}{2} u \ge \pi.
+\]
+For $x \ge 1$, the bound $\tanh x < 1 \le x$ implies $\sinh x \cosh x < x(\cosh^2 x + 1)$, so
+\[
+\frac{d}{dx}\!\left(\frac{x\cosh x}{\sinh^2 x}\right) = \frac{\sinh x\cosh x - x(\cosh^2 x + 1)}{\sinh^3 x} < 0.
+\]
+Hence for all $u \ge 2$,
+\[
+\frac{u\, L(u,v)}{v} < \frac{\pi^2 \cosh\pi}{\sinh^2\pi} < 0.86 < 1,
+\]
+where the exact rational bound $\frac{\pi^2 \cosh\pi}{\sinh^2\pi} \in [0.8578023022, 0.8578023023] < 0.86$ is certified over $\Q$ in Section~\ref{sec:certification}. On the other hand, for $u \ge 2$ we have $(2u - 1)^2 - (u^2 + 1) = u(3u - 4) > 0$, so $1 + \sqrt{1 + u^2} < 2u$. Since $\sqrt{1 - v^2} < 1$,
+\[
+\frac{u\bigl(T_1(u,v) + T_2(u,v)\bigr)}{v} > \frac{u\, T_2(u,v)}{v} > \frac{2u}{1 + \sqrt{1 + u^2}} > 1 > \frac{u\, L(u,v)}{v}.
+\]
+
+\emph{Case 2: $0 \le u \le 2$ and $v \in (0, 1)$.} Invoke the classical Mittag-Leffler partial fraction expansion
+\[
+\frac{1}{\sinh z} = \frac{1}{z} + \sum_{k=1}^\infty (-1)^k \frac{2z}{z^2 + k^2 \pi^2}, \qquad z \in \C \setminus i\pi\Z,
+\]
+whose series converges absolutely for every $z \notin i\pi\Z$. Setting $z = \frac{\pi}{2} w$ with $w = u + i v$ and multiplying by $\pi$ yields
+\[
+\frac{\pi}{\sinh(\frac{\pi}{2} w)} - \frac{2}{w} = \sum_{k=1}^\infty (-1)^k \frac{4 w}{w^2 + 4 k^2}.
+\]
+Taking $-\operatorname{Im}(\cdot)$ term by term (justified by absolute convergence), we have $-\operatorname{Im}(\frac{\pi}{\sinh(\frac{\pi}{2} w)}) = L(u,v)$, $-\operatorname{Im}(\frac{2}{w}) = T_1(u,v)$, and with $c_k := 4k^2$ and $r^2 := u^2 + v^2$:
+\[
+L(u, v) - T_1(u, v) = 4 v \sum_{k=1}^\infty (-1)^{k-1} a_k(u, v), \qquad
+a_k(u, v) := \frac{c_k - r^2}{(u^2 - v^2 + c_k)^2 + 4 u^2 v^2}.
+\]
+Consider $h(c) := \frac{c - r^2}{c^2 + 2c(u^2 - v^2) + r^4}$ for $c \ge 16$. Differentiating gives
+\[
+h'(c) = \frac{-c(c - 2r^2) + r^2(3u^2 - v^2)}{\bigl(c^2 + 2c(u^2 - v^2) + r^4\bigr)^2}.
+\]
+Since $u \in [0, 2]$ and $v \in (0, 1)$, we have $r^2 < 5$ and $3u^2 - v^2 < 12$, so for every $c \ge 16$ the numerator satisfies
+\[
+-c(c - 2r^2) + r^2(3u^2 - v^2) < -16(16 - 10) + 5 \cdot 12 = -36 < 0.
+\]
+Hence $a_2 > a_3 > a_4 > \cdots > 0$, and pairing consecutive terms gives
+\[
+L(u,v) - T_1(u,v) = 4v\left(a_1(u,v) - \sum_{m=1}^\infty \bigl(a_{2m}(u,v) - a_{2m+1}(u,v)\bigr)\right) < 4 v\, a_1(u,v).
+\]
+Finally, substitute $A := \sqrt{1 - v^2} \in (0, 1)$ and $B := \sqrt{1 + u^2} \in [1, \sqrt{5}]$, so $v^2 = 1 - A^2$, $u^2 = B^2 - 1$, $4 - r^2 = 4 + A^2 - B^2$, and $4 + u^2 - v^2 = 2 + A^2 + B^2$. Cross-multiplying $4v\, a_1(u,v) < T_2(u,v) = \frac{2v}{A(A+B)}$ is equivalent to
+\[
+2 A(A + B)(4 + A^2 - B^2) < (2 + A^2 + B^2)^2 + 4(B^2 - 1)(1 - A^2).
+\]
+Expanding both sides produces the exact polynomial factorization
+\[
+\Bigl[(2 + A^2 + B^2)^2 + 4(B^2 - 1)(1 - A^2)\Bigr] - 2 A(A + B)(4 + A^2 - B^2) = (B - A)\Bigl((A + B)^3 + 8 B\Bigr) > 0,
+\]
+which holds strictly since $0 < A < 1 \le B$. Thus $L(u,v) - T_1(u,v) < 4v\, a_1(u,v) < T_2(u,v)$.
+
+This proves $\frac{\partial}{\partial v}\log(F(u,v)^2) < 0$ on $[0,\infty) \times (0,1)$. The final inequalities follow by continuity of $F$ as $v \downarrow 0$, since $F(u,0) = g(u)$ for $u > 0$ and $\lim_{v\downarrow 0} F(0,v) = \pi/2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strip-and-trunc}]
+\emph{Proof of (a).} First we prove strict unimodality of $g(t) = \frac{\tanh(\pi t/4)}{t}(1 + \sqrt{1+t^2})$ on $(0,\infty)$. Direct differentiation gives
+\[
+g'(t) = \frac{1 + \sqrt{1 + t^2}}{t^2 \sqrt{1 + t^2}} \sech^2\!\left(\frac{\pi t}{4}\right) \left[\frac{\pi}{4} t \sqrt{1 + t^2} - \frac{1}{2}\sinh\!\left(\frac{\pi t}{2}\right)\right] = \frac{1 + \sqrt{1 + t^2}}{2 t^2 \sqrt{1 + t^2}} \sech^2\!\left(\frac{\pi t}{4}\right) \psi(t),
+\]
+where $\psi(t) := \frac{\pi}{2} t \sqrt{1 + t^2} - \sinh(\frac{\pi t}{2})$. Substituting $u = \frac{\pi t}{2} > 0$, we have
+\[
+\psi(t) > 0 \iff u^2 + \frac{4}{\pi^2} u^4 > \sinh^2 u = \frac{\cosh(2u) - 1}{2} = \sum_{k=1}^\infty \frac{2^{2k-1}}{(2k)!} u^{2k}
+\iff \frac{4}{\pi^2} > \sum_{k=2}^\infty \frac{2^{2k-1}}{(2k)!} u^{2k - 4}.
+\]
+The right-hand side is a power series with strictly positive coefficients, hence strictly increasing from $1/3$ at $u = 0$ to $+\infty$ as $u \to \infty$. Since $\pi^2 < 12$ implies $4/\pi^2 > 1/3$, $\psi$ has a unique root $t^* > 0$, with $g'(t) > 0$ on $(0, t^*)$ and $g'(t) < 0$ on $(t^*, \infty)$. Evaluating $\psi$ at $t_{\mathrm{lo}} = 0.76844153447$ and $t_{\mathrm{hi}} = 0.76844153448$ over exact $\Q$ (Section~\ref{sec:certification}) certifies $\psi(t_{\mathrm{lo}}) > 0 > \psi(t_{\mathrm{hi}})$, hence $t^* \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]$ and $g(t^*) \in [1.587659298101, 1.587659298118]$.
+
+\emph{Lower bound $C(S_0, 2) \ge g(t^*)$.} For any $t > 0$, consider $A_t := \begin{pmatrix} i & \sqrt{1+t^2} \\ \sqrt{1+t^2} & -i \end{pmatrix}$. For any unit vector $(v_1, v_2)^T \in \C^2$, $\operatorname{Im}\langle A_t v, v \rangle = |v_1|^2 - |v_2|^2 \in [-1, 1]$, so $W(A_t) \subseteq \overline{S_0}$. The eigenvalues of $A_t$ are $\pm t \in S_0$, and since $\|A_t\|_F^2 = 2 + 2(1+t^2) = 2t^2 + 4$, its Schur form is $\begin{pmatrix} t & 2 \\ 0 & -t \end{pmatrix}$. Evaluating the conformal map $\Phi(z) := \tanh(\frac{\pi}{4} z) : S_0 \to \D$ (which is odd with $s_t := \Phi(t) \in (0,1)$) gives $\Phi(A_t) \cong \begin{pmatrix} s_t & 2 s_t / t \\ 0 & -s_t \end{pmatrix}$, whose spectral norm is
+\[
+\|\Phi(A_t)\| = \frac{2s_t / t + \sqrt{4 s_t^2 + 4 s_t^2 / t^2}}{2} = \frac{s_t}{t}\bigl(1 + \sqrt{1 + t^2}\bigr) = g(t).
+\]
+By Lemma~\ref{lem:def-equiv}, $C(S_0, 2) \ge \|\Phi(A_{t^*})\| = g(t^*)$.
+
+\emph{Upper bound $C_{cb}(S_0, 2) \le g(t^*)$.} Fix $m \ge 1$, $A \in \C^{2\times 2}$ with $W(A) \subset S_0$, and $F \in H^\infty(S_0, \C^{m\times m})$ with $\|F\|_{\infty,S_0} \le 1$. Write $A = H + i K$ with $H = H^*$ and $K = K^*$; since $W(A) \subset S_0$, $\sigma(K) \subset (-1, 1)$. After a unitary similarity diagonalizing $K = \operatorname{diag}(c_1, c_2)$, a diagonal unitary conjugation making the off-diagonal entry of $H$ non-negative, and a real translation (which preserves $S_0$), we have
+\[
+A = \begin{pmatrix} x + i c_1 & b \\ b & -x + i c_2 \end{pmatrix}, \qquad x \in \R,\; b \ge 0,\; c_1, c_2 \in (-1, 1).
+\]
+If $b = 0$, $A$ is normal and $\|F(A)\| \le 1 < g(t^*)$; assume $b > 0$. Fix $r \in (\max(|c_1|, |c_2|), 1)$ and define $M(\zeta_1, \zeta_2) := \begin{pmatrix} x + \zeta_1 & b \\ b & -x + \zeta_2 \end{pmatrix}$ for $(\zeta_1, \zeta_2) \in \overline{S_r} \times \overline{S_r}$, where $S_r := \{|\operatorname{Im}\zeta| < r\}$. Because $b \in \R$, $\operatorname{Im}\langle M(\zeta_1,\zeta_2) v, v \rangle = |v_1|^2 \operatorname{Im}\zeta_1 + |v_2|^2 \operatorname{Im}\zeta_2 \in [-r, r]$ for every unit vector $v$, so $W(M(\zeta_1,\zeta_2)) \subseteq \overline{S_r} \subset S_0$.
+
+We claim $\Psi(\zeta_1, \zeta_2) := F(M(\zeta_1,\zeta_2))$ is uniformly bounded on $\overline{S_r} \times \overline{S_r}$. Write $M(\zeta_1,\zeta_2) - \frac{\zeta_1+\zeta_2}{2}I_2 = \begin{pmatrix} \Delta & b \\ b & -\Delta \end{pmatrix}$ with $\Delta := x + \frac{\zeta_1-\zeta_2}{2}$. Its eigenvalues are $\pm\sqrt{\Delta^2 + b^2}$, so its Schur off-diagonal entry $\beta$ satisfies
+\[
+|\beta|^2 = 2(|\Delta|^2 + b^2) - 2|\Delta^2 + b^2| \le 2(|\Delta|^2 + b^2) - 2(|\Delta|^2 - b^2) = 4 b^2,
+\]
+since $|\Delta^2 + b^2|^2 - (|\Delta|^2 - b^2)^2 = 4 b^2 (\operatorname{Re}\Delta)^2 \ge 0$. Hence $|\beta| \le 2 b$. By Cauchy's estimate on disks of radius $1 - r$ in $S_0$, $\|F'(z)\| \le (1-r)^{-1}$ on $\overline{S_r}$, so the Schur form of $F(M(\zeta_1,\zeta_2))$ yields $\|\Psi(\zeta_1,\zeta_2)\| \le 1 + \frac{2b}{1-r}$ uniformly on $\overline{S_r} \times \overline{S_r}$.
+
+For any unit vectors $w_1, w_2 \in \C^{2m}$, the bounded holomorphic function $\zeta_1 \mapsto \langle \Psi(\zeta_1, i c_2) w_1, w_2 \rangle$ on $S_r$ satisfies the bounded Phragm\'en-Lindel\"of principle on the strip $S_r$ (applied via multiplication by $e^{-\eta\cosh\zeta_1}$ and letting $\eta \downarrow 0$). Applying this first in $\zeta_1$ and then in $\zeta_2$ gives
+\[
+\|F(A)\| = \|\Psi(i c_1, i c_2)\| \le \sup_{t_1, t_2 \in \R,\; \sigma_1, \sigma_2 \in \{\pm 1\}} \|\Psi(t_1 + i\sigma_1 r, t_2 + i\sigma_2 r)\|.
+\]
+If $\sigma_1 = \sigma_2$, then $M(t_1 + i\sigma_1 r, t_2 + i\sigma_1 r)$ is Hermitian plus $i\sigma_1 r I_2$, hence normal with spectrum in $S_0$, so $\|\Psi\| \le 1$. If $\sigma_1 = -\sigma_2$, then after real translation, reflection $z \mapsto \bar{z}$ (replacing $F(z)$ by $F(\bar{z})^*$ if $\sigma_1 = -1$), and negation $z \mapsto -z$ if needed, we reduce to $A_r = r \widetilde{A}$ with $\widetilde{A} = \begin{pmatrix} \tilde{x} + i & \tilde{b} \\ \tilde{b} & -\tilde{x} - i \end{pmatrix}$ ($\tilde{x} \ge 0$, $\tilde{b} > 0$) and $F_r(z) := F(r z) \in H^\infty(S_0, \C^{m\times m})$ satisfying $\|F_r\|_{\infty,S_0} \le 1$ and $F(A_r) = F_r(\widetilde{A})$.
+
+The eigenvalues $\pm(u + i v)$ ($u \ge 0, v \ge 0$) of $\widetilde{A}$ satisfy $(u + i v)^2 = (\tilde{x}^2 + \tilde{b}^2 - 1) + 2i\tilde{x}$. Because $\tilde{b} > 0$, we have $(\tilde{x}^2 + \tilde{b}^2 - 1)^2 + 4\tilde{x}^2 < (\tilde{x}^2 + \tilde{b}^2 + 1)^2$, which forces $v < 1$ strictly, so $\sigma(\widetilde{A}) \subset S_0$. From $u^2 - v^2 = \tilde{x}^2 + \tilde{b}^2 - 1$, the Schur off-diagonal entry $\beta_0 \ge 0$ of $\widetilde{A}$ satisfies
+\[
+\beta_0^2 = \|\widetilde{A}\|_F^2 - 2(u^2 + v^2) = 2(\tilde{x}^2 + \tilde{b}^2 + 1) - 2(u^2 + v^2) = 4(1 - v^2),
+\]
+so $\widetilde{A} \cong \begin{pmatrix} u + iv & 2\sqrt{1 - v^2} \\ 0 & -(u + iv) \end{pmatrix}$.
+
+If $u = v = 0$, then $\widetilde{A} \cong \begin{pmatrix} 0 & 2 \\ 0 & 0 \end{pmatrix}$ is nilpotent, so $\Phi(\widetilde{A}) \cong \begin{pmatrix} 0 & \pi/2 \\ 0 & 0 \end{pmatrix}$, which is similar via $\operatorname{diag}(1, \pi/2)$ to the contraction $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$; applying the matrix-valued von Neumann inequality to $G := F_r \circ \Phi^{-1} \in H^\infty(\D, \C^{m\times m})$ yields $\|F_r(\widetilde{A})\| = \|G(\Phi(\widetilde{A}))\| \le \pi/2 < g(t^*)$.
+
+If $(u, v) \ne (0, 0)$, then $s := |\Phi(u + iv)| = |\tanh(\frac{\pi}{4}(u + iv))| \in (0, 1)$, and since $\Phi$ is odd, $\Phi(\widetilde{A})$ is unitarily similar (after a diagonal unitary conjugation) to $B_0 = \begin{pmatrix} s & 2s\gamma \\ 0 & -s \end{pmatrix}$ with $\gamma := \frac{\sqrt{1-v^2}}{\sqrt{u^2+v^2}}$. Note that $\gamma + \sqrt{\gamma^2 + 1} = \frac{\sqrt{1-v^2} + \sqrt{1+u^2}}{\sqrt{u^2+v^2}}$, so $K := s(\gamma + \sqrt{\gamma^2 + 1}) = F(u, v)$. By Lemma~\ref{lem:2x2-sim} applied to $G = F_r \circ \Phi^{-1} \in H^\infty(\D, \C^{m\times m})$ and Lemma~\ref{lem:dfdv},
+\[
+\|F_r(\widetilde{A})\| = \|G(\Phi(\widetilde{A}))\| \le \max\bigl(1, F(u, v)\bigr) \le \sup_{t > 0} g(t) = g(t^*).
+\]
+This proves $C_{cb}(S_0, 2) \le g(t^*)$, completing~(a).
+
+\emph{Proof of (b) and (c).} Fix $\alpha \in (0, \pi/2)$ and $\varepsilon \in (0, 1)$. For every $z = x + i y \in \overline{L_\alpha}$ with $x \in [1 - \varepsilon, 1]$, since $y_\alpha$ is decreasing on $[0, 1]$, we have $|y| \le y_\alpha(x) \le y_\alpha(1 - \varepsilon)$, so $(1 - \varepsilon) + i y \in \overline{L_{\alpha,\varepsilon}}$ at distance $x - (1 - \varepsilon) \le \varepsilon$ from $z$; at $z = 1$ the distance is exactly $\varepsilon$. Hence $d_H(\overline{L_{\alpha,\varepsilon}}, \overline{L_\alpha}) = \varepsilon$.
+
+Let $S_\alpha := \{\zeta \in \C \setminus \{0\} : |\arg\zeta| < \alpha\}$ and $T_\alpha := S_\alpha \cap \{\operatorname{Re}\zeta > 1\}$. Writing $z = 1 - \varepsilon\zeta$ with $\zeta = \xi + i\eta$, expanding $|1 - \varepsilon\zeta \mp i\cot\alpha|^2 < \csc^2\alpha = 1 + \cot^2\alpha$ yields the exact equivalence
+\begin{equation}\label{eq:lens-rescaled}
+z = 1 - \varepsilon\zeta \in L_{\alpha,\varepsilon} \iff \xi > 1 \quad\text{and}\quad |\eta| < \left(\xi - \frac{\varepsilon}{2}(\xi^2 + \eta^2)\right)\tan\alpha.
+\end{equation}
+In particular, $\frac{1 - L_{\alpha,\varepsilon}}{\varepsilon} \subseteq T_\alpha$ for every $\varepsilon \in (0, 1)$.
+
+Define $x_0 := \frac{1}{1 - \sin\alpha} > 1$ and $r_0 := x_0 - 1 = \frac{\sin\alpha}{1 - \sin\alpha} = x_0 \sin\alpha$. The open disk $D(x_0, r_0)$ is inscribed in $T_\alpha$, tangent to $\{\operatorname{Re}\zeta = 1\}$ and both rays $\{\arg\zeta = \pm\alpha\}$. For any $\delta \in (0, r_0)$, every $\zeta = \xi + i\eta \in \overline{D(x_0, r_0 - \delta)}$ satisfies $\xi \ge 1 + \delta > 1$ and perpendicular distance at least $\delta$ from the rays $\eta = \pm\xi\tan\alpha$, so $\xi\tan\alpha - |\eta| \ge \delta\sec\alpha$. By~\eqref{eq:lens-rescaled}, whenever $0 < \varepsilon < \frac{2\delta}{(x_0 + r_0)^2 \sin\alpha}$, we have $\frac{\varepsilon}{2}|\zeta|^2 \tan\alpha < \delta\sec\alpha$ on $\overline{D(x_0, r_0 - \delta)}$, and therefore
+\[
+\overline{D}\bigl(1 - \varepsilon x_0,\, \varepsilon(r_0 - \delta)\bigr) \subset L_{\alpha,\varepsilon}.
+\]
+
+On $T_\alpha$, the principal logarithm maps $T_\alpha$ into $H_\alpha^+ := \{w \in \C : \operatorname{Re} w > 0,\; |\operatorname{Im} w| < \alpha\}$, and for $w = a + i b \in H_\alpha^+$ we have $\operatorname{Re}\sinh(\frac{\pi}{2\alpha} w) = \sinh(\frac{\pi a}{2\alpha})\cos(\frac{\pi b}{2\alpha}) > 0$. Setting $c := \sinh(\frac{\pi}{2\alpha}\log x_0) > 0$, the Cayley-type function
+\[
+f_\alpha(\zeta) := \frac{\sinh\!\left(\frac{\pi}{2\alpha}\log\zeta\right) - c}{\sinh\!\left(\frac{\pi}{2\alpha}\log\zeta\right) + c}
+\]
+belongs to $H^\infty(T_\alpha)$ with $\|f_\alpha\|_{\infty,T_\alpha} \le 1$, $f_\alpha(x_0) = 0$, and
+\[
+f_\alpha'(x_0) = \frac{\pi}{4\alpha x_0 \tanh\!\left(\frac{\pi}{2\alpha}\log x_0\right)}.
+\]
+For $J_\delta := \begin{pmatrix} x_0 & 2(r_0 - \delta) \\ 0 & x_0 \end{pmatrix}$ and $A_{\varepsilon,\delta} := I_2 - \varepsilon J_\delta$, we have $W(A_{\varepsilon,\delta}) = \overline{D}(1 - \varepsilon x_0, \varepsilon(r_0 - \delta)) \subset L_{\alpha,\varepsilon}$, and $g_{\alpha,\varepsilon}(z) := f_\alpha(\frac{1-z}{\varepsilon})$ satisfies $\|g_{\alpha,\varepsilon}\|_{\infty,L_{\alpha,\varepsilon}} \le \|f_\alpha\|_{\infty,T_\alpha} \le 1$. Hence
+\[
+C(L_{\alpha,\varepsilon}, 2) \ge \|g_{\alpha,\varepsilon}(A_{\varepsilon,\delta})\| = \|f_\alpha(J_\delta)\| = 2(r_0 - \delta) f_\alpha'(x_0).
+\]
+Letting $\varepsilon \to 0^+$ and then $\delta \to 0^+$, and using $r_0 / x_0 = \sin\alpha$, yields
+\[
+\liminf_{\varepsilon\to 0^+} C(L_{\alpha,\varepsilon}, 2) \ge 2 r_0 f_\alpha'(x_0) = \frac{\pi \sin\alpha}{2\alpha \tanh\!\left(\frac{\pi}{2\alpha}\log\frac{1}{1-\sin\alpha}\right)} = \Phi(\alpha).
+\]
+
+To construct $C^1$ inner approximants, for each $\varepsilon \in (0, 1)$ pick $\delta(\varepsilon) \to 0^+$ slowly enough that $\varepsilon < \frac{2\delta(\varepsilon)}{(x_0 + r_0)^2 \sin\alpha}$, and set $\rho(\varepsilon) := \frac{1}{4}\min\bigl(\varepsilon,\, \dist(\overline{D}(1-\varepsilon x_0, \varepsilon(r_0-\delta(\varepsilon))), \partial L_{\alpha,\varepsilon})\bigr) > 0$. Define the compact convex set $K_{\alpha,\varepsilon} := \{z \in L_{\alpha,\varepsilon} : \dist(z, \partial L_{\alpha,\varepsilon}) \ge 2\rho(\varepsilon)\}$ and its $\rho(\varepsilon)$-neighborhood
+\[
+\Omega_{\alpha,\varepsilon}^{\mathrm{sm}} := K_{\alpha,\varepsilon} + D(0, \rho(\varepsilon)).
+\]
+At every boundary point $p \in \partial\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}$, the closed disk $\overline{D}(\pi(p), \rho(\varepsilon))$ centered at the unique closest point $\pi(p) \in K_{\alpha,\varepsilon}$ lies in $\overline{\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}}$ and meets $\partial\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}$ at $p$, forcing a unique outer unit normal $(p - \pi(p))/\rho(\varepsilon)$. Thus $\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}$ is a bounded convex open $C^1$ domain satisfying
+\[
+W(A_{\varepsilon,\delta(\varepsilon)}) \subset K_{\alpha,\varepsilon} \subset \Omega_{\alpha,\varepsilon}^{\mathrm{sm}} \subset L_{\alpha,\varepsilon} \qquad\text{and}\qquad d_H(\overline{\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}}, \overline{L_\alpha}) \to 0.
+\]
+The exact same witness $(A_{\varepsilon,\delta(\varepsilon)}, g_{\alpha,\varepsilon})$ therefore gives $\liminf_{\varepsilon\to 0^+} C(\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}, 2) \ge \Phi(\alpha)$.
+
+Finally, as $\alpha \to 0^+$, $\frac{\sin\alpha}{\alpha} \to 1$ and $\frac{1}{\alpha}\log\frac{1}{1-\sin\alpha} \to 1$, so $\lim_{\alpha\to 0^+} \Phi(\alpha) = \frac{\pi}{2\tanh(\pi/2)} = H_*$. The exact-$\Q$ enclosures of $H_*$ and $H_* - C(S_0, 2) > 1/8$ are certified in Section~\ref{sec:certification}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:discontinuity}]
+By Theorems~\ref{thm:thin-lens} and~\ref{thm:strip-and-trunc}, we have $\lim_{\alpha\to 0^+} C(L_\alpha, 2) = C(S_0, 2)$, whereas $\lim_{\alpha\to 0^+} \Phi(\alpha) = H_* > C(S_0, 2) + 1/8$. Hence there exists $\alpha_0 \in (0, \pi/2)$ such that $C(L_\alpha, 2) < \Phi(\alpha)$ for every $\alpha \in (0, \alpha_0)$. Since $C(\Omega, 2) = C_{cb}(\Omega, 2)$ for all convex domains $\Omega$~\cite{Paulsen1987} and $\Omega_{\alpha,\varepsilon}^{\mathrm{sm}} \subset L_{\alpha,\varepsilon}$ with $d_H(\overline{\Omega_{\alpha,\varepsilon}^{\mathrm{sm}}}, \overline{L_\alpha}) \to 0$, Theorem~\ref{thm:strip-and-trunc}(b) and~(c) yield all assertions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:line-segment}]
+(a) After an affine transformation $z \mapsto \alpha z + \beta$ ($\alpha \ne 0$) mapping $I$ onto $[-1, 1] \subset \R$, any $A \in \C^{d\times d}$ with $W(A) \subseteq [-1, 1]$ satisfies $\operatorname{Im} W(A) = \{0\}$, hence $A = A^*$ is normal. Therefore $\|F(A)\| \le \sup_{z\in\sigma(A)} \|F(z)\| \le \|F\|_{\infty,I}$, so $C(I, d) = C_{cb}(I, d) = C(I) = 1$.
+
+(b) By Crouzeix~\cite[Corollary~4.2]{Crouzeix2016}, every bounded convex open domain $\Omega$ satisfies $C(\Omega, 2) \ge 3/2$. If $\Omega$ is centrally symmetric (say around $0$), let $D(0, r)$ be the largest disk centered at $0$ contained in $\Omega$; by central symmetry, any contact point $p \in \partial\Omega \cap \partial D(0, r)$ has its antipode $-p \in \partial\Omega \cap \partial D(0, r)$, so $\Omega$ lies between $D(0, r)$ and the parallel strip bounded by the supporting lines at $\pm p$, whence $C(\Omega, 2) \ge \pi/2$ as in~\cite[Corollary~4.2]{Crouzeix2016}.
+
+(c) For thin lenses $L_{\alpha_n} \to [-1, 1]$, Theorems~\ref{thm:thin-lens} and~\ref{thm:strip-and-trunc}(a) give $\lim_{n\to\infty} C(L_{\alpha_n}, 2) = C(S_0, 2)$. For the thin rectangle $R_\varepsilon = (-1,1) \times (-\varepsilon,\varepsilon)$ ($\varepsilon \in (0,1)$), the affine map $w = \frac{1-z}{\varepsilon}$ sends $R_\varepsilon$ to $(0, 2/\varepsilon) \times (-1,1)$, which lies inside the half-strip $H_1^+ := \{\operatorname{Re} w > 0,\; |\operatorname{Im} w| < 1\}$ and contains the open disk $D(1, 1)$ (since $2/\varepsilon > 2$). Likewise, for the $C^1$ stadium $\mathrm{St}_\varepsilon = [-1,1] + D(0,\varepsilon)$ ($\varepsilon > 0$), the map $w = \frac{1 + \varepsilon - z}{\varepsilon}$ sends $\mathrm{St}_\varepsilon$ inside $H_1^+$ while mapping $D(1, \varepsilon) \subset \mathrm{St}_\varepsilon$ onto $D(1, 1)$. On $H_1^+$, the function
+\[
+h(w) := \frac{\sinh(\frac{\pi}{2} w) - \sinh(\frac{\pi}{2})}{\sinh(\frac{\pi}{2} w) + \sinh(\frac{\pi}{2})}
+\]
+satisfies $\|h\|_{\infty,H_1^+} \le 1$, $h(1) = 0$, and $h'(1) = \frac{\pi}{4\tanh(\pi/2)}$. Evaluating $h$ on $J_\delta := \begin{pmatrix} 1 & 2(1-\delta) \\ 0 & 1 \end{pmatrix}$ (whose numerical range is $\overline{D}(1, 1-\delta) \subset D(1, 1)$) yields
+\[
+C(R_\varepsilon, 2) \ge (1 - \delta) \frac{\pi}{2\tanh(\pi/2)} \qquad\text{and}\qquad C(\mathrm{St}_\varepsilon, 2) \ge (1 - \delta) \frac{\pi}{2\tanh(\pi/2)}
+\]
+for every $\delta \in (0, 1)$. Letting $\delta \downarrow 0$ gives $C(R_\varepsilon, 2) \ge H_*$ and $C(\mathrm{St}_\varepsilon, 2) \ge H_*$.
+\end{proof}
+
+\section{Exact-\texorpdfstring{$\Q$}{Q} Certification and Lean~4 Formalization}\label{sec:certification}
+
+All numerical constants and algebraic identities used in Theorems~\ref{thm:strip-and-trunc}, \ref{thm:discontinuity}, and~\ref{thm:line-segment} are independently verified in the accompanying public MIT repository~\cite{CodeRepo} across four layers:
+\begin{enumerate}
+\item \emph{Zero-float exact-$\Q$ interval certification} (\texttt{verify/verify\_zero\_float.py}): audited by Python's AST to contain $(0,0,0)$ float literals, \texttt{float()} calls, and floating-point library imports. Every transcendental enclosure uses pure \texttt{fractions.Fraction} interval arithmetic with explicit $|y| < 1$ range reduction and certified remainder bounds:
+\begin{itemize}
+\item $\pi$ via Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ with alternating Gregory series ($|y| \le 1/5 < 1$), certifying $\pi \in [3.141592653589, 3.141592653590]$ and $\pi^2 < 12$;
+\item $\exp(x)$ via dyadic halving $x = 2^k y$ with $|y| \le 1/4 < 1$, Taylor polynomial of degree $N = 24$, and geometric remainder $|R_N(y)| \le \frac{|y|^{N+1}}{(N+1)!(1 - |y|/(N+2))}$, followed by $k$ interval squarings;
+\item $\sin(y)$ for $y \in (0, 1)$ via the alternating Taylor series ($N = 18$), and $-\log(1 - y)$ for $y \in (0, 1/2]$ via $\sum_{k=1}^{42} y^k / k$ with tail bound $\frac{y^{43}}{43(1-y)}$;
+\item $\sqrt{q}$ via direct verification of the exact inequalities $0 < a$ and $a^2 \le q \le b^2$;
+\item global enclosure of $C(S_0, 2) = g(t^*)$ via the exact unimodality bracket $\psi(t_{\mathrm{lo}}) > 0 > \psi(t_{\mathrm{hi}})$ together with the monotone upper bound $\sup_{t\in[t_{\mathrm{lo}},t_{\mathrm{hi}}]} g(t) \le \tanh(\frac{\pi}{4} t_{\mathrm{hi}})\frac{1+\sqrt{1+t_{\mathrm{lo}}^2}}{t_{\mathrm{lo}}}$.
+\end{itemize}
+\item \emph{50-digit \texttt{mpmath} check} (\texttt{verify/hp\_check.py}): cross-checks all constants to 50 decimal digits and verifies $\frac{\partial}{\partial v}\log(F(u,v)^2) < 0$ across a dense $(u,v)$ grid.
+\item \emph{Adversarial test suite} (\texttt{tests/test\_crouzeix\_continuity.py}): runs under \texttt{pytest -W error} with positive witness checks and negative controls (sharpness of similarity condition number $K$, non-normal Riesz splitting blow-up, failure of the elementary Case~1 cutoff at $u=1.5$, and concrete $2\times 2$ lens versus truncated-lens separation).
+\item \emph{Lean~4.36.0 \texttt{Init}-only formalization} (\texttt{lean/CrouzeixContinuity.lean}): formally proves 13 core algebraic theorems, compiled with \texttt{-DwarningAsError=true}, without \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}, and using only axioms in $\{\texttt{propext}, \texttt{Quot.sound}\}$. Table~\ref{tab:lean} lists all 13 formally verified theorems and their role in the proof.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Formally verified theorems in \texttt{lean/CrouzeixContinuity.lean} (Lean~4.36.0, \texttt{Init}-only).}\label{tab:lean}
+\begin{tabular}{ll}
+\toprule
+Lean theorem & Mathematical role \\
+\midrule
+\texttt{orth\_matrix\_identity} & Orthogonality $U^T U = (K^2+s^2) I_2$ (Lemma~\ref{lem:2x2-sim}) \\
+\texttt{similarity\_core\_identity} & Exact similarity $D U^T (K B_0) U = K(K^2+s^2) C D$ \\
+\texttt{contraction\_norm\_bound} & Spectral contraction $\|C\| \le 1$ for $0 \le s \le 1$ \\
+\texttt{diagonal\_similarity\_bounds} & Condition number $\kappa(D) \le K$ for $K \ge 1$ \\
+\texttt{schur\_frobenius\_identity} & Schur off-diagonal $\beta_0^2 = 4(1 - v^2)$ (Theorem~\ref{thm:strip-and-trunc}) \\
+\texttt{phragmen\_lindelof\_offdiag\_identity} & Uniform off-diagonal bound $|\beta| \le 2b$ on $S_r$ \\
+\texttt{mittag\_leffler\_factorization} & Exact degree-4 factorization $(B-A)((A+B)^3+8B)$ \\
+\texttt{mittag\_leffler\_positivity} & Strict positivity $4v\,a_1(u,v) < T_2(u,v)$ (Lemma~\ref{lem:dfdv}) \\
+\texttt{mittag\_leffler\_tail\_neg} & Monotone tail bound $N(c) \le -36 < 0$ for $c \ge 16$ \\
+\texttt{lens\_disk\_expansion} & Exact rescaled lens-disk identity~\eqref{eq:lens-rescaled} \\
+\texttt{case1\_u\_ge\_2\_bound} & Squared bound $1 + \sqrt{1+u^2} < 2u$ for $u \ge 2$ \\
+\texttt{certified\_jump\_gap\_gt\_one\_eighth} & Strict separation $H_* - C(S_0, 2) > 1/8$ \\
+\texttt{certified\_pi\_sq\_lt\_twelve} & Unimodality threshold $\pi^2 < 12$ ($4/\pi^2 > 1/3$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:constants} lists the exact-$\Q$ enclosures certified by \texttt{verify/verify\_zero\_float.py}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact-$\Q$ certified enclosures from \texttt{verify/verify\_zero\_float.py}.}\label{tab:constants}
+\begin{tabular}{lll}
+\toprule
+Quantity & Certified lower bound & Certified upper bound \\
+\midrule
+$t^*$ (maximizer of $g$) & $0.76844153447$ & $0.76844153448$ \\
+$C(S_0, 2) = C_{cb}(S_0, 2)$ & $1.587659298101$ & $1.587659298118$ \\
+$H_* = \pi / (2\tanh(\pi/2))$ & $1.712688574959$ & $1.712688574960$ \\
+$H_* - C(S_0, 2)$ (jump margin) & $0.125029276842$ & $0.125029276859$ \\
+$\pi^2\cosh(\pi)/\sinh^2(\pi)$ (Case~1 cutoff) & $0.8578023022$ & $0.8578023023$ \\
+$\Phi(\pi/180)$ ($\alpha = 1^\circ$) & $1.7085730359$ & $1.7085730360$ \\
+$\Phi(\pi/90)$ ($\alpha = 2^\circ$) & $1.7043581454$ & $1.7043581455$ \\
+$\Phi(\pi/36)$ ($\alpha = 5^\circ$) & $1.6911207727$ & $1.6911207728$ \\
+$\Phi(\pi/18)$ ($\alpha = 10^\circ$) & $1.6671047178$ & $1.6671047179$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{AIM2017}
+American Institute of Mathematics, \emph{Problem List: Crouzeix's Conjecture}, AIM Workshop (2017), available at \url{http://aimpl.org/crouzeix}.
+
+\bibitem{Crouzeix2004}
+M.~Crouzeix, \emph{Bounds for analytic functions of matrices}, Integral Equations Operator Theory \textbf{48} (2004), 461-477.
+
+\bibitem{Crouzeix2016}
+M.~Crouzeix, \emph{Some constants related to numerical ranges}, SIAM J. Matrix Anal. Appl. \textbf{37} (2016), no.~1, 420-442.
+
+\bibitem{CodeRepo}
+L.~Eriksson, \emph{Verification repository for Hausdorff continuity and discontinuity of Crouzeix's constant}, GitHub (MIT License), available at \url{https://github.com/lluiseriksson/crouzeix-hausdorff-continuity}.
+
+\bibitem{LoristSchwenninger2026}
+E.~Lorist and F.~L.~Schwenninger, \emph{A solution to Crouzeix's conjecture}, arXiv:2608.03841 (2026).
+
+\bibitem{OkuboAndo1975}
+K.~Okubo and T.~Ando, \emph{Constants related to operators of class $C_\rho$}, Manuscripta Math. \textbf{16} (1975), 385-394.
+
+\bibitem{Paulsen1987}
+V.~I.~Paulsen, \emph{$K$-spectral values for finite matrices}, J. Operator Theory \textbf{18} (1987), no.~2, 249-263.
+
+\bibitem{PutinarTsikalas2026}
+M.~Putinar and G.~Tsikalas, \emph{A general framework for universal bounds on the analytic functional calculus}, arXiv:2611.01503 (2026).
+
+\bibitem{Smith1983}
+R.~R.~Smith, \emph{Completely bounded maps between $C^*$-algebras}, J. London Math. Soc. (2) \textbf{27} (1983), 157-166.
+
+\end{thebibliography}
+
+\end{document}
